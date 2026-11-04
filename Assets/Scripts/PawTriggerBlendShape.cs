@@ -51,7 +51,7 @@ public class PawTriggerBlendShape : MonoBehaviour
 
         var controller = InputDevices.GetDeviceAtXRNode(m_Hand);
         var triggerValue = 0f;
-        controller.TryGetFeatureValue(CommonUsages.trigger, out triggerValue);
+        controller.TryGetFeatureValue(CommonUsages.grip, out triggerValue);
 
         triggerValue = triggerValue <= m_DeadZone ? 0f : triggerValue;
         var weight = Mathf.Lerp(m_OpenWeight, m_ClosedWeight, triggerValue);
