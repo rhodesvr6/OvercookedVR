@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 2683838161103522553}
   - component: {fileID: 4771174808920928823}
   - component: {fileID: 7867233406683724039}
+  - component: {fileID: 7506924517021188200}
   m_Layer: 0
   m_Name: patty
   m_TagString: Untagged
@@ -66,7 +67,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 23dfc9ec918df1f4099ccc75025b5c47, type: 2}
+  - {fileID: 2100000, guid: cd5aa9c397f12fd43aa63ae4eebe10f2, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -90,3 +91,34 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &7506924517021188200
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3507809258584412605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3876d611ac3cd6b459e848fc81ad86dd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_InitialState: 1
+  m_PattyRenderer: {fileID: 7867233406683724039}
+  m_RawMaterial: {fileID: 2100000, guid: cd5aa9c397f12fd43aa63ae4eebe10f2, type: 2}
+  m_CookedMaterial: {fileID: 2100000, guid: f8f43c4f9603b264fad97c4178ca6542, type: 2}
+  m_BurnedMaterial: {fileID: 0}
+  m_CookDuration: 12
+  m_BurnDuration: 8
+  m_WholeVisual: {fileID: 0}
+  m_RawVisual: {fileID: 0}
+  m_CookedVisual: {fileID: 0}
+  m_BurnedVisual: {fileID: 0}
+  m_CookingProgressBar: {fileID: 0}
+  m_BurnProgressBar: {fileID: 0}
+  m_LogCooking: 1
+  m_DebugState: 1
+  m_ApplyDebugState: 0
+  m_OnStateChanged:
+    m_PersistentCalls:
+      m_Calls: []

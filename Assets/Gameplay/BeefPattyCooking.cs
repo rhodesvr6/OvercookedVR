@@ -1,0 +1,139 @@
+using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+
+public enum BeefPattyState { Whole, Raw, Cooked, Burned }
+
+/// <summary>Ingredient state and progress. The pan supplies heat explicitly.</summary>
+[DisallowMultipleComponent]
+public class BeefPattyCooking : MonoBehaviour
+{
+    [Header("Durations (seconds)")]
+    [Min(0.01f)] [SerializeField] float m_CookDuration = 12f;
+    [Min(0.01f)] [SerializeField] float m_BurnDuration = 8f;
+    [Header("State Models (children of this object)")]
+    [SerializeField] GameObject m_WholeVisual;
+    [SerializeField] GameObject m_RawVisual;
+    [SerializeField] GameObject m_CookedVisual;
+    [SerializeField] GameObject m_BurnedVisual;
+
+    public BeefPattyState State { get; private set; }
+    public float CookingProgress => Mathf.Clamp01(m_CookTime / Mathf.Max(0.01f, m_CookDuration));
+    public float BurnProgress => Mathf.Clamp01(m_BurnTime / Mathf.Max(0.01f, m_BurnDuration));
+    public bool IsAttachedToPan => m_Pan != null;
+    public bool IsReceivingHeat => IsAttachedToPan && m_ReceivingHeat;
+    public bool CanTransferToPlateOrBun => IsAttachedToPan && State == BeefPattyState.Cooked;
+
+    float m_CookTime, m_BurnTime;
+    bool m_ReceivingHeat;
+    Transform m_Pan;
+    Choppable m_WholeChoppable;
+
+    void Awake()
+    {
+        State = BeefPattyState.Whole;
+        if (m_WholeVisual != null)
+        {
+            m_WholeChoppable = m_WholeVisual.GetComponent<Choppable>();
+            if (m_WholeChoppable != null)
+                m_WholeChoppable.onChopped.AddListener(Mince);
+        }
+        RefreshAppearance();
+    }
+
+    void OnDestroy()
+    {
+        if (m_WholeChoppable != null)
+            m_WholeChoppable.onChopped.RemoveListener(Mince);
+    }
+
+    void Update()
+    {
+        if (!IsReceivingHeat)
+            return;
+        float remainingTime = Time.deltaTime;
+        if (State == BeefPattyState.Raw)
+        {
+            float elapsed = Mathf.Min(remainingTime, Mathf.Max(0f, m_CookDuration - m_CookTime));
+            m_CookTime += elapsed;
+            remainingTime -= elapsed;
+            if (m_CookTime >= m_CookDuration)
+                ChangeState(BeefPattyState.Cooked);
+        }
+        if (State == BeefPattyState.Cooked)
+        {
+            m_BurnTime = Mathf.Min(m_BurnDuration, m_BurnTime + remainingTime);
+            if (m_BurnTime >= m_BurnDuration)
+                ChangeState(BeefPattyState.Burned);
+        }
+    }
+
+    /// <summary>Preparation gameplay calls this when whole beef has been minced.</summary>
+    public void Mince()
+    {
+        if (State == BeefPattyState.Whole && !IsAttachedToPan)
+            ChangeState(BeefPattyState.Raw);
+    }
+
+    /// <summary>Call after releasing from the hand. The anchor defines the patty pose.</summary>
+    public bool TryAttachToPan(Transform panAnchor)
+    {
+        if (panAnchor == null || panAnchor == transform || panAnchor.IsChildOf(transform) ||
+            IsAttachedToPan || State != BeefPattyState.Raw)
+            return false;
+        // MeatContainer owns state, but the model children may own XR/physics components.
+        var grabs = GetComponentsInChildren<XRGrabInteractable>(true);
+        foreach (var grab in grabs)
+            if (grab.isSelected)
+                return false;
+        m_Pan = panAnchor;
+        m_ReceivingHeat = false;
+        foreach (var grab in grabs)
+            grab.enabled = false;
+        foreach (var body in GetComponentsInChildren<Rigidbody>(true))
+        {
+            if (!body.isKinematic)
+            {
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+            }
+            body.isKinematic = true;
+        }
+        transform.SetParent(panAnchor, true);
+        transform.localPosition = Vector3.zero;
+        transform.localRotation = Quaternion.identity;
+        return true;
+    }
+
+    /// <summary>The pan calls this when entering/leaving an active burner.</summary>
+    public void SetReceivingHeat(bool receivingHeat)
+    {
+        bool newValue = IsAttachedToPan && receivingHeat;
+        if (m_ReceivingHeat == newValue)
+            return;
+        m_ReceivingHeat = newValue;
+    }
+
+    void ChangeState(BeefPattyState state)
+    {
+        if (State == state)
+            return;
+        State = state;
+        RefreshAppearance();
+        Debug.Log($"{name}: beef is now {State}.", this);
+    }
+
+    void RefreshAppearance()
+    {
+        SetVisual(m_WholeVisual, State == BeefPattyState.Whole);
+        SetVisual(m_RawVisual, State == BeefPattyState.Raw);
+        SetVisual(m_CookedVisual, State == BeefPattyState.Cooked);
+        SetVisual(m_BurnedVisual, State == BeefPattyState.Burned);
+    }
+
+    void SetVisual(GameObject visual, bool active)
+    {
+        if (visual != null && visual != gameObject && visual.transform.IsChildOf(transform))
+            visual.SetActive(active);
+    }
+
+}
