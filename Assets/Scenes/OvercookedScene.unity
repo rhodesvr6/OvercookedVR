@@ -4662,6 +4662,9 @@ PrefabInstance:
       propertyPath: m_IsDirty
       value: 1
       objectReference: {fileID: 0}
+      propertyPath: m_JitterThreshold
+      value: 0.01
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8263,6 +8266,9 @@ PrefabInstance:
     - target: {fileID: 7859901395240381904, guid: 27e94a8af198080489a601b3891bf356, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+      propertyPath: m_Mass
+      value: 0.1
       objectReference: {fileID: 0}
     - target: {fileID: 8592616039026871795, guid: 27e94a8af198080489a601b3891bf356, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
