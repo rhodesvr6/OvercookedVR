@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
@@ -26,6 +27,9 @@ public class BeefPattyCooking : MonoBehaviour
     float m_CookTime, m_BurnTime;
     bool m_ReceivingHeat;
     Transform m_Pan;
+    Transform m_PreviousParent;
+    readonly List<XRGrabInteractable> m_PausedGrabs = new List<XRGrabInteractable>();
+    readonly List<Rigidbody> m_PausedBodies = new List<Rigidbody>();
     Choppable m_WholeChoppable;
 
     void Awake()
@@ -86,22 +90,47 @@ public class BeefPattyCooking : MonoBehaviour
             if (grab.isSelected)
                 return false;
         m_Pan = panAnchor;
+        m_PreviousParent = transform.parent;
         m_ReceivingHeat = false;
         foreach (var grab in grabs)
+        {
+            if (!grab.enabled)
+                continue;
             grab.enabled = false;
+            m_PausedGrabs.Add(grab);
+        }
         foreach (var body in GetComponentsInChildren<Rigidbody>(true))
         {
-            if (!body.isKinematic)
-            {
-                body.linearVelocity = Vector3.zero;
-                body.angularVelocity = Vector3.zero;
-            }
+            if (body.isKinematic)
+                continue;
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
             body.isKinematic = true;
+            m_PausedBodies.Add(body);
         }
         transform.SetParent(panAnchor, true);
         transform.localPosition = Vector3.zero;
         transform.localRotation = Quaternion.identity;
         return true;
+    }
+
+    internal void ReleaseCookedPatty()
+    {
+        if (!CanTransferToPlateOrBun)
+            return;
+
+        m_ReceivingHeat = false;
+        m_Pan = null;
+        transform.SetParent(m_PreviousParent, true);
+        m_PreviousParent = null;
+        foreach (var body in m_PausedBodies)
+            if (body != null)
+                body.isKinematic = false;
+        foreach (var grab in m_PausedGrabs)
+            if (grab != null)
+                grab.enabled = true;
+        m_PausedBodies.Clear();
+        m_PausedGrabs.Clear();
     }
 
     /// <summary>The pan calls this when entering/leaving an active burner.</summary>
