@@ -58,7 +58,7 @@ MonoBehaviour:
   m_RawVisual: {fileID: 7950510330239523864}
   m_CookedVisual: {fileID: 6797164532285131344}
   m_BurnedVisual: {fileID: 952266717679677156}
-  m_ProgressBarPrefab: {fileID: 0}
+  m_ProgressBarPrefab: {fileID: 6521355936666451580, guid: 78a5690aa6714724fa729f9ffebfb686, type: 3}
 --- !u!54 &871891698812910254
 Rigidbody:
   m_ObjectHideFlags: 0
