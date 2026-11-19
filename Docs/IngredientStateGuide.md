@@ -23,4 +23,14 @@ Only Raw beef can attach to `BeefPattyPan`. The pan supplies heat. After Cook Du
 
 ## Cheese and tomato
 
-Follow the same ownership pattern, but define only the states that ingredient needs, such as `Whole → Sliced`. Let the ingredient's root script handle the transition and switch its assigned child models. Keep chopping on the whole child and grabbing on the root. Do not copy beef's pan or burn rules unless that ingredient actually uses them.
+`IngredientPreparation` is attached to CheeseContainer and TomatoContainer. It starts Whole, listens to the whole child's `Choppable.onChopped`, then switches to Prepared (chopped cheese or sliced tomato). Assign **Whole Visual** and **Prepared Visual** to children of the root. Chopping toggles those children in place; it does not spawn or destroy the container. Choppable's Sliced Prefab is empty and the component also clears it at startup to prevent duplicate spawning.
+
+BunContainer uses the same component with only Prepared Visual assigned, so it starts Prepared and needs no chopping. Beef keeps its separate cooking states and pan rules.
+
+Keep the Rigidbody and XR Grab Interactable on the root. Each model may have its own fitted solid collider; the preparation component refreshes the root grab collider list to include only the active model's solid colliders. The whole child's knife collider remains a trigger and is excluded from grabbing.
+
+## Ingredient boxes
+
+`IngredientBoxSupply` on the box root takes an **Ingredient Prefab**: assign the complete container prefab with its state script, root Rigidbody, root XR Grab Interactable, solid collider, and assigned state children. Save these components on the ingredient prefab itself; scene-only components are not included when the box spawns it. Each new instance initializes its own starting state.
+
+The box stocks its first ingredient in `Awake`. It stays at `IngredientSpawnPoint` until grabbed, and cannot be grabbed while the lid is closed. After pickup it becomes an independent object; the box never resets its state or hides it. Moving it 0.4 metres from the spawn point allows a replacement while the box is open. Set Ingredient Prefab separately on each box instance for beef, cheese, tomato, etc., and position IngredientSpawnPoint to fit that ingredient inside the box. To lower the spawn location, decrease IngredientSpawnPoint's local Position Y in the Inspector.
