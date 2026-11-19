@@ -16,6 +16,8 @@ public class BeefPattyCooking : MonoBehaviour
     [SerializeField] GameObject m_RawVisual;
     [SerializeField] GameObject m_CookedVisual;
     [SerializeField] GameObject m_BurnedVisual;
+    [SerializeField] WorldProgressBar m_ProgressBarPrefab;
+    WorldProgressBar m_ProgressBar;
 
     public BeefPattyState State { get; private set; }
     public float CookingProgress => Mathf.Clamp01(m_CookTime / Mathf.Max(0.01f, m_CookDuration));
@@ -50,6 +52,29 @@ public class BeefPattyCooking : MonoBehaviour
             m_WholeChoppable.onChopped.RemoveListener(Mince);
     }
 
+    void OnEnable() => RefreshProgressBar();
+
+    void OnDisable()
+    {
+        if (m_ProgressBar != null)
+            m_ProgressBar.gameObject.SetActive(false);
+    }
+
+    void RefreshProgressBar()
+    {
+        bool visible = isActiveAndEnabled && IsAttachedToPan && State == BeefPattyState.Raw;
+        if (visible && m_ProgressBar == null && m_ProgressBarPrefab != null)
+        {
+            m_ProgressBar = Instantiate(m_ProgressBarPrefab, transform);
+            m_ProgressBar.Follow(transform);
+        }
+        if (m_ProgressBar != null)
+        {
+            m_ProgressBar.SetProgress(CookingProgress);
+            m_ProgressBar.gameObject.SetActive(visible);
+        }
+    }
+
     void Update()
     {
         if (!IsReceivingHeat)
@@ -69,6 +94,7 @@ public class BeefPattyCooking : MonoBehaviour
             if (m_BurnTime >= m_BurnDuration)
                 ChangeState(BeefPattyState.Burned);
         }
+        RefreshProgressBar();
     }
 
     /// <summary>Preparation gameplay calls this when whole beef has been minced.</summary>
@@ -111,6 +137,7 @@ public class BeefPattyCooking : MonoBehaviour
         transform.SetParent(panAnchor, true);
         transform.localPosition = Vector3.zero;
         transform.localRotation = Quaternion.identity;
+        RefreshProgressBar();
         return true;
     }
 
@@ -148,6 +175,7 @@ public class BeefPattyCooking : MonoBehaviour
             return;
         State = state;
         RefreshAppearance();
+        RefreshProgressBar();
         Debug.Log($"{name}: beef is now {State}.", this);
     }
 

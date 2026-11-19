@@ -477,7 +477,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Choppable
   chopTimeRequired: 4
   slicedPrefab: {fileID: 0}
-  loadingBar: {fileID: 2679817091824634661}
+  loadingBar: {fileID: 0}
+  onChopped:
+    m_PersistentCalls:
+      m_Calls: []
+  m_ProgressBarPrefab: {fileID: 6521355936666451580, guid: 78a5690aa6714724fa729f9ffebfb686, type: 3}
 --- !u!65 &4526302282916840504
 BoxCollider:
   m_ObjectHideFlags: 0

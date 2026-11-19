@@ -5563,10 +5563,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Choppable
   chopTimeRequired: 4
   slicedPrefab: {fileID: 1083948722}
-  loadingBar: {fileID: 1379902289}
+  loadingBar: {fileID: 0}
   onChopped:
     m_PersistentCalls:
       m_Calls: []
+  m_ProgressBarPrefab: {fileID: 6521355936666451580, guid: 78a5690aa6714724fa729f9ffebfb686, type: 3}
 --- !u!1001 &1463843215
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6080,10 +6081,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Choppable
   chopTimeRequired: 4
   slicedPrefab: {fileID: 198875171}
-  loadingBar: {fileID: 519832789}
+  loadingBar: {fileID: 0}
   onChopped:
     m_PersistentCalls:
       m_Calls: []
+  m_ProgressBarPrefab: {fileID: 6521355936666451580, guid: 78a5690aa6714724fa729f9ffebfb686, type: 3}
 --- !u!1001 &1572529541
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7665,6 +7667,7 @@ MonoBehaviour:
   m_RawVisual: {fileID: 1085157332210253708}
   m_CookedVisual: {fileID: 1085157332210253707}
   m_BurnedVisual: {fileID: 1085157332210253706}
+  m_ProgressBarPrefab: {fileID: 6521355936666451580, guid: 78a5690aa6714724fa729f9ffebfb686, type: 3}
 --- !u!4 &1085157332210253713 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7088049752332881230, guid: 18777816278596f47972ddb28e0df64c, type: 3}
