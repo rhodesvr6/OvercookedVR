@@ -189,6 +189,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1728852484293784566}
+  - component: {fileID: 5215918607558636806}
   m_Layer: 0
   m_Name: burger_no_cheese
   m_TagString: Untagged
@@ -217,6 +218,18 @@ Transform:
   - {fileID: 6494956128503808131}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5215918607558636806
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2875488980631702546}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12f32dfb0a5a4be0ab191bf384acee38, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::TrashableFood
 --- !u!1 &3085093688978098121
 GameObject:
   m_ObjectHideFlags: 0

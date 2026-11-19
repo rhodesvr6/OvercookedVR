@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 7905056896715617785}
   - component: {fileID: 6004815716479962896}
   - component: {fileID: 304142014623611214}
+  - component: {fileID: 5776901717858058977}
   m_Layer: 0
   m_Name: topbun
   m_TagString: Untagged
@@ -90,3 +91,15 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &5776901717858058977
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8910695483460619707}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12f32dfb0a5a4be0ab191bf384acee38, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::TrashableFood
