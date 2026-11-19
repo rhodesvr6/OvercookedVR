@@ -1,24 +1,22 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.Events;
 
 public class Choppable : MonoBehaviour
 {
-    public float chopTimeRequired = 4f; 
-    private float currentChopTime = 0f;
-    private bool isBeingChopped = false;
+    [Min(1)] public int chopsRequired = 10;
+    private int currentChops;
+    private float nextChopTime;
     private bool isChopped = false;
 
     public GameObject slicedPrefab;
-    public Image loadingBar; 
     public UnityEvent onChopped = new UnityEvent();
     [SerializeField] WorldProgressBar m_ProgressBarPrefab;
     readonly HashSet<ChoppingBoard> m_Boards = new HashSet<ChoppingBoard>();
     readonly HashSet<Collider> m_Knives = new HashSet<Collider>();
     WorldProgressBar m_ProgressBar;
 
-    public float ChoppingProgress => Mathf.Clamp01(currentChopTime / Mathf.Max(0.01f, chopTimeRequired));
+    public float ChoppingProgress => Mathf.Clamp01((float)currentChops / Mathf.Max(1, chopsRequired));
 
     public void SetOnBoard(ChoppingBoard board, bool onBoard)
     {
@@ -32,30 +30,6 @@ public class Choppable : MonoBehaviour
     void Update()
     {
         m_Knives.RemoveWhere(knife => knife == null || !knife.enabled || !knife.gameObject.activeInHierarchy);
-        isBeingChopped = m_Knives.Count > 0 && (m_ProgressBarPrefab == null || m_Boards.Count > 0);
-        if (isBeingChopped && !isChopped)
-        {
-            currentChopTime += Time.deltaTime;
-            
-            if (loadingBar != null)
-            {
-                loadingBar.fillAmount = ChoppingProgress;
-            }
-
-            if (currentChopTime >= chopTimeRequired)
-            {
-                isChopped = true;
-                isBeingChopped = false;
-                RefreshProgressBar();
-                onChopped.Invoke();
-                // Existing prefabs can still use the replacement workflow.
-                if (slicedPrefab != null)
-                {
-                    Instantiate(slicedPrefab, transform.position, transform.rotation);
-                    Destroy(gameObject);
-                }
-            }
-        }
         RefreshProgressBar();
     }
 
@@ -78,7 +52,6 @@ public class Choppable : MonoBehaviour
     {
         m_Knives.Clear();
         m_Boards.Clear();
-        isBeingChopped = false;
         RefreshProgressBar();
     }
 
@@ -86,7 +59,29 @@ public class Choppable : MonoBehaviour
     {
         if (other.CompareTag("Knife"))
         {
+            // All knife colliders must leave before another stroke can count.
+            bool newStroke = m_Knives.Count == 0;
             m_Knives.Add(other);
+            if (!newStroke || isChopped || Time.time < nextChopTime ||
+                (m_ProgressBarPrefab != null && m_Boards.Count == 0))
+                return;
+
+            nextChopTime = Time.time + 0.15f;
+            currentChops++;
+            if (currentChops >= Mathf.Max(1, chopsRequired))
+            {
+                isChopped = true;
+                RefreshProgressBar();
+                onChopped.Invoke();
+                // Existing standalone ingredients can still use replacement prefabs.
+                if (slicedPrefab != null)
+                {
+                    Instantiate(slicedPrefab, transform.position, transform.rotation);
+                    Destroy(gameObject);
+                }
+            }
+            else
+                RefreshProgressBar();
         }
     }
 

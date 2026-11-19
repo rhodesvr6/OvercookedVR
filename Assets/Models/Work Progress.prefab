@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 6729918219065551789}
   - component: {fileID: 6521355936666451580}
   m_Layer: 0
-  m_Name: Wash Progress
+  m_Name: Work Progress
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
