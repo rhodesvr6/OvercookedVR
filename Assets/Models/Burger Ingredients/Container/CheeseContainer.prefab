@@ -240,8 +240,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.5754795, y: 0.60552514, z: 0.64961433}
-  m_Center: {x: 0.048629284, y: -0.013621509, z: 0.054546356}
+  m_Size: {x: 1.5754795, y: 0.60552514, z: 0.7506547}
+  m_Center: {x: 0.048629284, y: -0.013621509, z: 0.0040261745}
 --- !u!1001 &2924785224310180001
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -312,7 +312,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: a247d53df44b4274e97ed5b3e5e9b07e, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: a247d53df44b4274e97ed5b3e5e9b07e, type: 3}
       propertyPath: m_TagString
@@ -321,37 +321,13 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a247d53df44b4274e97ed5b3e5e9b07e, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 3022217878934785991}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a247d53df44b4274e97ed5b3e5e9b07e, type: 3}
 --- !u!1 &2618708474743027184 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: a247d53df44b4274e97ed5b3e5e9b07e, type: 3}
   m_PrefabInstance: {fileID: 2924785224310180001}
   m_PrefabAsset: {fileID: 0}
---- !u!65 &3022217878934785991
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2618708474743027184}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.384, y: 0.020479998, z: 0.264}
-  m_Center: {x: 0, y: 0.010239999, z: 0}
 --- !u!4 &3394682601807327050 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: a247d53df44b4274e97ed5b3e5e9b07e, type: 3}
@@ -431,7 +407,10 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d39f78001df5a2f48b344b8381538245, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 4146296396000018841}
+      addedObject: {fileID: 396372521420281521}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d39f78001df5a2f48b344b8381538245, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6912850443144304644}
   m_SourcePrefab: {fileID: 100100000, guid: d39f78001df5a2f48b344b8381538245, type: 3}
 --- !u!4 &8150696846900793997 stripped
 Transform:
@@ -443,7 +422,28 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: d39f78001df5a2f48b344b8381538245, type: 3}
   m_PrefabInstance: {fileID: 8545491114010244454}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &4146296396000018841
+--- !u!65 &396372521420281521
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8815452353451477047}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.14546533, y: 0.08154373, z: 0.074496605}
+  m_Center: {x: 0, y: -0.0018023419, z: 0.00096698507}
+--- !u!114 &6912850443144304644
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -455,12 +455,36 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b0bc92f19bdc036439dd27784925264a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Choppable
-  chopsRequired: 10
-  minSwingSpeed: 0.1
+  chopsRequired: 3
+  minSwingSpeed: 0.5
   chopCooldown: 0.35
   allowKeyboardTest: 1
   slicedPrefab: {fileID: 0}
   onChopped:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 8815452353451477047}
+        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
+        m_MethodName: SetActive
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 2618708474743027184}
+        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
+        m_MethodName: SetActive
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
   m_ProgressBarPrefab: {fileID: 6521355936666451580, guid: 78a5690aa6714724fa729f9ffebfb686, type: 3}

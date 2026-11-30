@@ -9,6 +9,7 @@ TagManager:
   - Food
   - Chopper
   - Bun
+  - Fire
   layers:
   - Default
   - TransparentFX

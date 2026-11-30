@@ -75,7 +75,9 @@ public class BeefPattyPan : MonoBehaviour
                 m_HasIgnited = true;
                 Vector3 spawnPos = m_PattyAnchor != null ? m_PattyAnchor.position : transform.position;
                 Instantiate(m_FirePrefab, spawnPos, Quaternion.identity);
+                FireSpreadManager.Instance?.StartSpreading();
             }
+
         }
         else if (!IsOnHeatSource || !isBurned)
         {
