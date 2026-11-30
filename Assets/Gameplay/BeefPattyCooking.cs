@@ -36,7 +36,7 @@ public class BeefPattyCooking : MonoBehaviour
 
     void Awake()
     {
-        State = BeefPattyState.Whole;
+        State = m_WholeVisual != null ? BeefPattyState.Whole : BeefPattyState.Raw;
         if (m_WholeVisual != null)
         {
             m_WholeChoppable = m_WholeVisual.GetComponent<Choppable>();

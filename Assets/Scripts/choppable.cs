@@ -1,17 +1,27 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
 
 public class Choppable : MonoBehaviour
 {
-    [Min(1)] public int chopsRequired = 10;
+    [Header("Chop Settings")]
+    [Min(1)] public int chopsRequired = 3;
+    public float minSwingSpeed = 0.1f;
+    public float chopCooldown = 0.35f;
+
+    [Header("Laptop Testing")]
+    public bool allowKeyboardTest = true;
+
+    [Header("References")]
+    public GameObject slicedPrefab;
+    public UnityEvent onChopped = new UnityEvent();
+    [SerializeField] WorldProgressBar m_ProgressBarPrefab;
+
     private int currentChops;
     private float nextChopTime;
     private bool isChopped = false;
 
-    public GameObject slicedPrefab;
-    public UnityEvent onChopped = new UnityEvent();
-    [SerializeField] WorldProgressBar m_ProgressBarPrefab;
     readonly HashSet<ChoppingBoard> m_Boards = new HashSet<ChoppingBoard>();
     readonly HashSet<Collider> m_Knives = new HashSet<Collider>();
     WorldProgressBar m_ProgressBar;
@@ -29,8 +39,14 @@ public class Choppable : MonoBehaviour
 
     void Update()
     {
-        m_Knives.RemoveWhere(knife => knife == null || !knife.enabled || !knife.gameObject.activeInHierarchy);
+        m_Knives.RemoveWhere(Knife => Knife == null || !Knife.enabled || !Knife.gameObject.activeInHierarchy);
         RefreshProgressBar();
+
+        // Works with Unity 6 New Input System
+        if (allowKeyboardTest && !isChopped && Keyboard.current != null && Keyboard.current.cKey.wasPressedThisFrame)
+        {
+            RegisterChopHit();
+        }
     }
 
     void RefreshProgressBar()
@@ -55,41 +71,60 @@ public class Choppable : MonoBehaviour
         RefreshProgressBar();
     }
 
-    void OnTriggerEnter(Collider other)
+    private void OnCollisionEnter(Collision collision)
     {
-        if (other.CompareTag("Knife"))
-        {
-            // All knife colliders must leave before another stroke can count.
-            bool newStroke = m_Knives.Count == 0;
-            m_Knives.Add(other);
-            if (!newStroke || isChopped || Time.time < nextChopTime ||
-                (m_ProgressBarPrefab != null && m_Boards.Count == 0))
-                return;
+        if (isChopped) return;
+        if (!collision.gameObject.CompareTag("Knife") && !collision.gameObject.CompareTag("Chopper")) return;
 
-            nextChopTime = Time.time + 0.15f;
-            currentChops++;
-            if (currentChops >= Mathf.Max(1, chopsRequired))
-            {
-                isChopped = true;
-                RefreshProgressBar();
-                onChopped.Invoke();
-                // Existing standalone ingredients can still use replacement prefabs.
-                if (slicedPrefab != null)
-                {
-                    Instantiate(slicedPrefab, transform.position, transform.rotation);
-                    Destroy(gameObject);
-                }
-            }
-            else
-                RefreshProgressBar();
+        float speed = collision.relativeVelocity.magnitude;
+        if (speed >= minSwingSpeed)
+        {
+            RegisterChopHit();
         }
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (isChopped) return;
+        if (!other.CompareTag("Knife") && !other.CompareTag("Chopper")) return;
+
+        m_Knives.Add(other);
+        RegisterChopHit();
     }
 
     void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag("Knife"))
+        if (other.CompareTag("Knife") || other.CompareTag("Chopper"))
         {
             m_Knives.Remove(other);
         }
+    }
+
+    public void RegisterChopHit()
+    {
+        if (isChopped || Time.time < nextChopTime) return;
+
+        nextChopTime = Time.time + chopCooldown;
+        currentChops++;
+        RefreshProgressBar();
+
+        if (currentChops >= chopsRequired)
+        {
+            CompleteChop();
+        }
+    }
+
+    private void CompleteChop()
+    {
+        isChopped = true;
+        RefreshProgressBar();
+        onChopped.Invoke();
+
+        if (slicedPrefab != null)
+        {
+            Instantiate(slicedPrefab, transform.position, transform.rotation);
+        }
+
+        Destroy(gameObject);
     }
 }

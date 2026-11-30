@@ -95,13 +95,13 @@ PrefabInstance:
       addedObject: {fileID: 4990560705356505378}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4b6655485f6a7fc4cbe19fe2355f7b49, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 2054302223340641316}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4b6655485f6a7fc4cbe19fe2355f7b49, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 4526302282916840504}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4b6655485f6a7fc4cbe19fe2355f7b49, type: 3}
       insertIndex: -1
       addedObject: {fileID: 966291375129181295}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4b6655485f6a7fc4cbe19fe2355f7b49, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -8093221418430439827}
   m_SourcePrefab: {fileID: 100100000, guid: 4b6655485f6a7fc4cbe19fe2355f7b49, type: 3}
 --- !u!1 &6988835260564592366 stripped
 GameObject:
@@ -286,24 +286,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.02, y: 0.02, z: 0.00637154}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &2054302223340641316
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6988835260564592366}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b0bc92f19bdc036439dd27784925264a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Choppable
-  chopsRequired: 10
-  slicedPrefab: {fileID: 0}
-  onChopped:
-    m_PersistentCalls:
-      m_Calls: []
-  m_ProgressBarPrefab: {fileID: 6521355936666451580, guid: 78a5690aa6714724fa729f9ffebfb686, type: 3}
 --- !u!65 &4526302282916840504
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -335,10 +317,26 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 12f32dfb0a5a4be0ab191bf384acee38, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrashableFood
---- !u!4 &7761536179880397908 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 4b6655485f6a7fc4cbe19fe2355f7b49, type: 3}
-  m_PrefabInstance: {fileID: 7799176231708027839}
+--- !u!114 &-8093221418430439827
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6988835260564592366}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0bc92f19bdc036439dd27784925264a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Choppable
+  chopsRequired: 3
+  minSwingSpeed: 0.1
+  chopCooldown: 0.35
+  allowKeyboardTest: 1
+  slicedPrefab: {fileID: 3014621497865442771, guid: a5616d600c2fe424a9a2ce44aca60241, type: 3}
+  onChopped:
+    m_PersistentCalls:
+      m_Calls: []
+  m_ProgressBarPrefab: {fileID: 0}
