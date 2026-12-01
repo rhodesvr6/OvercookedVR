@@ -18,10 +18,22 @@ public class BeefPattyPan : MonoBehaviour
     public BeefPattyCooking Patty => m_Patty;
     public bool IsOccupied => m_Patty != null;
     public bool IsOnHeatSource => m_OnHeatSource || m_HeatSources.Count > 0;
+
     readonly HashSet<StoveHeatZone> m_HeatSources = new HashSet<StoveHeatZone>();
     BeefPattyCooking m_Patty;
+    Rigidbody m_PanRb;
+    Collider[] m_PanColliders;
+    Collider[] m_PattyColliders;
+
     float m_FireTimer = 0f;
     bool m_HasIgnited = false;
+    GameObject m_ActiveFire;
+
+    void Awake()
+    {
+        m_PanRb = GetComponent<Rigidbody>();
+        m_PanColliders = GetComponentsInChildren<Collider>();
+    }
 
     // Stay also handles releasing a held ingredient while it is already over the pan.
     void OnTriggerStay(Collider other)
@@ -29,12 +41,18 @@ public class BeefPattyPan : MonoBehaviour
         if (IsOccupied || m_PattyAnchor == null || m_LoadingZone == null ||
             !m_LoadingZone.enabled || !m_LoadingZone.bounds.Intersects(other.bounds))
             return;
+
         var patty = other.GetComponentInParent<BeefPattyCooking>();
         if (patty != null && patty.TryAttachToPan(m_PattyAnchor))
         {
             m_Patty = patty;
             m_FireTimer = 0f;
             m_HasIgnited = false;
+
+            // Stop pan and patty colliders from fighting and launching into the air
+            SetPattyCollisionIgnored(m_Patty, true);
+            ZeroPanVelocity();
+
             m_Patty.SetReceivingHeat(isActiveAndEnabled && IsOnHeatSource);
         }
     }
@@ -43,8 +61,11 @@ public class BeefPattyPan : MonoBehaviour
     {
         bool isBurned = m_Patty != null && m_Patty.State == BeefPattyState.Burned;
 
+        // Stop heating and smoking once ignited (and after extinguished) until the burnt patty is removed
+        bool shouldHeat = isActiveAndEnabled && IsOnHeatSource && m_Patty != null && !m_HasIgnited;
+
         if (m_SmokeEffect != null)
-            m_SmokeEffect.SetSmoke(isActiveAndEnabled && IsOnHeatSource && m_Patty != null, isBurned);
+            m_SmokeEffect.SetSmoke(shouldHeat, isBurned);
 
         if (m_Patty == null)
         {
@@ -55,8 +76,10 @@ public class BeefPattyPan : MonoBehaviour
 
         if (!m_Patty.transform.IsChildOf(transform))
         {
+            SetPattyCollisionIgnored(m_Patty, false);
             m_Patty.SetReceivingHeat(false);
             m_Patty = null;
+            m_PattyColliders = null;
             m_FireTimer = 0f;
             m_HasIgnited = false;
             return;
@@ -64,7 +87,7 @@ public class BeefPattyPan : MonoBehaviour
 
         // Keeps Inspector changes useful when previewing heat in Play mode.
         m_HeatSources.RemoveWhere(source => source == null || !source.isActiveAndEnabled);
-        m_Patty.SetReceivingHeat(IsOnHeatSource);
+        m_Patty.SetReceivingHeat(shouldHeat);
 
         // Start fire countdown once the patty is already Burned and still on the heat.
         if (!m_HasIgnited && IsOnHeatSource && isBurned)
@@ -74,10 +97,9 @@ public class BeefPattyPan : MonoBehaviour
             {
                 m_HasIgnited = true;
                 Vector3 spawnPos = m_PattyAnchor != null ? m_PattyAnchor.position : transform.position;
-                Instantiate(m_FirePrefab, spawnPos, Quaternion.identity);
+                m_ActiveFire = Instantiate(m_FirePrefab, spawnPos, Quaternion.identity);
                 FireSpreadManager.Instance?.StartSpreading();
             }
-
         }
         else if (!IsOnHeatSource || !isBurned)
         {
@@ -85,11 +107,40 @@ public class BeefPattyPan : MonoBehaviour
         }
     }
 
+    void SetPattyCollisionIgnored(BeefPattyCooking patty, bool ignore)
+    {
+        if (patty == null || m_PanColliders == null) return;
+
+        if (ignore)
+            m_PattyColliders = patty.GetComponentsInChildren<Collider>();
+
+        if (m_PattyColliders == null) return;
+
+        foreach (Collider panCol in m_PanColliders)
+        {
+            if (panCol == null || panCol.isTrigger) continue;
+            foreach (Collider pattyCol in m_PattyColliders)
+            {
+                if (pattyCol == null || pattyCol.isTrigger) continue;
+                Physics.IgnoreCollision(panCol, pattyCol, ignore);
+            }
+        }
+    }
+
+    void ZeroPanVelocity()
+    {
+        if (m_PanRb != null && !m_PanRb.isKinematic)
+        {
+            m_PanRb.linearVelocity = Vector3.zero;
+            m_PanRb.angularVelocity = Vector3.zero;
+        }
+    }
+
     public void SetOnHeatSource(bool onHeatSource)
     {
         m_OnHeatSource = onHeatSource;
         if (m_Patty != null)
-            m_Patty.SetReceivingHeat(isActiveAndEnabled && IsOnHeatSource);
+            m_Patty.SetReceivingHeat(isActiveAndEnabled && IsOnHeatSource && !m_HasIgnited);
     }
 
     public void AddHeatSource(StoveHeatZone source)
@@ -97,20 +148,20 @@ public class BeefPattyPan : MonoBehaviour
         if (source != null)
             m_HeatSources.Add(source);
         if (m_Patty != null)
-            m_Patty.SetReceivingHeat(isActiveAndEnabled && IsOnHeatSource);
+            m_Patty.SetReceivingHeat(isActiveAndEnabled && IsOnHeatSource && !m_HasIgnited);
     }
 
     public void RemoveHeatSource(StoveHeatZone source)
     {
         m_HeatSources.Remove(source);
         if (m_Patty != null)
-            m_Patty.SetReceivingHeat(isActiveAndEnabled && IsOnHeatSource);
+            m_Patty.SetReceivingHeat(isActiveAndEnabled && IsOnHeatSource && !m_HasIgnited);
     }
 
     void OnEnable()
     {
         if (m_Patty != null)
-            m_Patty.SetReceivingHeat(IsOnHeatSource);
+            m_Patty.SetReceivingHeat(IsOnHeatSource && !m_HasIgnited);
     }
 
     void OnDisable()

@@ -11,9 +11,9 @@ GameObject:
   - component: {fileID: 4787840060508237451}
   - component: {fileID: 1910858405425898074}
   - component: {fileID: 5310256978523233595}
-  - component: {fileID: 7353000000000000001}
   - component: {fileID: 7354000000000000001}
   - component: {fileID: 8791910922639958310}
+  - component: {fileID: 7723625248747001292}
   m_Layer: 0
   m_Name: CheeseContainer
   m_TagString: Untagged
@@ -195,20 +195,6 @@ MonoBehaviour:
   m_LimitAngularVelocity: 0
   m_MaxLinearVelocityDelta: 10
   m_MaxAngularVelocityDelta: 20
---- !u!114 &7353000000000000001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2665520285281511623}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0b99319036bc4415979bb14c1b34c483, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::IngredientPreparation
-  m_WholeVisual: {fileID: 8815452353451477047}
-  m_PreparedVisual: {fileID: 2618708474743027184}
 --- !u!114 &7354000000000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -240,8 +226,22 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.5754795, y: 0.60552514, z: 0.7506547}
-  m_Center: {x: 0.048629284, y: -0.013621509, z: 0.0040261745}
+  m_Size: {x: 1.5754795, y: 0.58960915, z: 0.7921128}
+  m_Center: {x: 0.048629284, y: -0.005663514, z: 0.02475524}
+--- !u!114 &7723625248747001292
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2665520285281511623}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c883d73b3206c44a8e698cdd04253b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IngredientType
+  type: 1
+  requiredActiveChild: {fileID: 2618708474743027184}
 --- !u!1001 &2924785224310180001
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -312,7 +312,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: a247d53df44b4274e97ed5b3e5e9b07e, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: a247d53df44b4274e97ed5b3e5e9b07e, type: 3}
       propertyPath: m_TagString
@@ -401,6 +401,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: cheese_raw
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: d39f78001df5a2f48b344b8381538245, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -441,8 +445,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.14546533, y: 0.08154373, z: 0.074496605}
-  m_Center: {x: 0, y: -0.0018023419, z: 0.00096698507}
+  m_Size: {x: 0.14546533, y: 0.087969564, z: 0.07449661}
+  m_Center: {x: 0, y: 0.0014105741, z: 0.00096698705}
 --- !u!114 &6912850443144304644
 MonoBehaviour:
   m_ObjectHideFlags: 0

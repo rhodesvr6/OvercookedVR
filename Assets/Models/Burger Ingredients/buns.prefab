@@ -225,7 +225,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 12f32dfb0a5a4be0ab191bf384acee38, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrashableFood
 --- !u!1 &3308981898065994413
 GameObject:
@@ -254,7 +254,7 @@ Transform:
   m_GameObject: {fileID: 3308981898065994413}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: -0, z: -0, w: 0.7071067}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -0.177, y: -0, z: -0.138}
   m_LocalScale: {x: 34.95457, y: 38.41597, z: 50.266327}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -344,7 +344,7 @@ Transform:
   m_GameObject: {fileID: 6882697427282982843}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: -0, z: -0, w: 0.7071067}
-  m_LocalPosition: {x: -0.000036239624, y: 0.2855581, z: 0.00004863739}
+  m_LocalPosition: {x: -0.174, y: 0.491, z: -0.139}
   m_LocalScale: {x: 33.697372, y: 37.970264, z: 40.98632}
   m_ConstrainProportionsScale: 1
   m_Children: []
