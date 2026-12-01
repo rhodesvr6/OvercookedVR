@@ -255,8 +255,8 @@ MonoBehaviour:
   m_LimitAngularVelocity: 0
   m_MaxLinearVelocityDelta: 10
   m_MaxAngularVelocityDelta: 20
---- !u!65 &4165739564172200897
-BoxCollider:
+--- !u!64 &4165739564172200897
+MeshCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -273,9 +273,10 @@ BoxCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1.2559859, y: 2.1570005, z: 0.25555402}
-  m_Center: {x: -0.00000020861629, y: -0.25749737, z: 0.0640917}
+  serializedVersion: 5
+  m_Convex: 1
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -7921095120403375834, guid: c9c12fd753bb7b449ad4841ce3fd1bef, type: 3}
 --- !u!114 &624800101
 MonoBehaviour:
   m_ObjectHideFlags: 0

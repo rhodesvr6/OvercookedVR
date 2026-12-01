@@ -12,10 +12,14 @@ public class PlateController : MonoBehaviour
 
     readonly HashSet<IngredientKind> m_Ingredients = new HashSet<IngredientKind>();
     XRGrabInteractable m_Grab;
+    WashableDish m_WashableDish;
+
+    bool CanAcceptFood => m_WashableDish == null || m_WashableDish.CanAcceptFood;
 
     void Awake()
     {
         m_Grab = GetComponent<XRGrabInteractable>();
+        m_WashableDish = GetComponent<WashableDish>();
         RefreshVisuals();
     }
 
@@ -75,16 +79,18 @@ public class PlateController : MonoBehaviour
 
     public bool TryAddIngredient(IngredientKind type)
     {
-        if (m_Ingredients.Contains(type))
-            return false; // Already on this plate
+        if (!CanAcceptFood || !m_Ingredients.Add(type))
+            return false;
 
-        m_Ingredients.Add(type);
         RefreshVisuals();
         return true;
     }
 
     public bool CanAcceptAll(HashSet<IngredientKind> incoming)
     {
+        if (!CanAcceptFood)
+            return false;
+
         foreach (IngredientKind item in incoming)
         {
             if (m_Ingredients.Contains(item))
