@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 public class PlateController : MonoBehaviour
 {
@@ -11,10 +12,20 @@ public class PlateController : MonoBehaviour
     [SerializeField] GameObject m_TomatoVisual;
 
     readonly HashSet<IngredientKind> m_Ingredients = new HashSet<IngredientKind>();
+    readonly Dictionary<PlateController, PlateContact> m_PlateContacts = new Dictionary<PlateController, PlateContact>();
+    readonly List<PlateController> m_ExpiredContacts = new List<PlateController>();
     XRGrabInteractable m_Grab;
     WashableDish m_WashableDish;
+    double m_NextTransferTime;
+
+    struct PlateContact
+    {
+        public double LastSeen;
+        public bool Transferred;
+    }
 
     bool CanAcceptFood => m_WashableDish == null || m_WashableDish.CanAcceptFood;
+    bool IsHeld => m_Grab != null && m_Grab.firstInteractorSelecting is XRBaseInputInteractor;
 
     void Awake()
     {
@@ -25,6 +36,17 @@ public class PlateController : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
+        var otherPlate = other.GetComponentInParent<PlateController>();
+        if (otherPlate != null)
+        {
+            TryTransferWith(otherPlate);
+            return;
+        }
+
+        var body = other.attachedRigidbody;
+        if (body != null && body.TryGetComponent(out PlatedFood plating) && !plating.CanBeAssembledOn(m_WashableDish))
+            return;
+
         // 1. Check for a BunContainer (which may already hold patty/cheese/tomato)
         BunAssembler bun = other.GetComponentInParent<BunAssembler>();
         if (bun != null)
@@ -49,32 +71,60 @@ public class PlateController : MonoBehaviour
                 Destroy(food.gameObject);
             return;
         }
+    }
 
-        // 3. Check for plate-to-plate transfer/merge (held plate transfers to touched plate)
-        PlateController otherPlate = other.GetComponentInParent<PlateController>();
-        if (otherPlate != null && otherPlate != this)
+    void OnTriggerStay(Collider other) => TryTransferWith(other.GetComponentInParent<PlateController>());
+
+    void TryTransferWith(PlateController otherPlate)
+    {
+        // One plate tracks each pair. Several collider pairs can report the same contact.
+        if (otherPlate == null || GetInstanceID() >= otherPlate.GetInstanceID() ||
+            !isActiveAndEnabled || !otherPlate.isActiveAndEnabled)
+            return;
+
+        m_PlateContacts.TryGetValue(otherPlate, out PlateContact contact);
+        double now = Time.fixedTimeAsDouble;
+        contact.LastSeen = now;
+        if (!contact.Transferred)
         {
-            Debug.Log($"[Plate] {name} touched {otherPlate.name} | Held: {m_Grab != null && m_Grab.isSelected} | Items: {m_Ingredients.Count}");
-
-            bool thisHeld = m_Grab != null && m_Grab.isSelected;
-            bool otherHeld = otherPlate.m_Grab != null && otherPlate.m_Grab.isSelected;
-
-            if (thisHeld && m_Ingredients.Count > 0)
+            PlateController source = FindTransferSource(otherPlate);
+            if (source != null && now >= source.m_NextTransferTime)
             {
-                // Held plate pours its food onto the touched plate
-                TryTransferTo(otherPlate);
-            }
-            else if (thisHeld && m_Ingredients.Count == 0 && otherPlate.m_Ingredients.Count > 0)
-            {
-                // Empty held plate scoops food off the touched plate
-                otherPlate.TryTransferTo(this);
-            }
-            else if (!thisHeld && !otherHeld && m_Ingredients.Count > 0 && GetInstanceID() < otherPlate.GetInstanceID())
-            {
-                // Dropped plate merges cleanly (InstanceID prevents both firing at once)
-                TryTransferTo(otherPlate);
+                source.TransferTo(source == this ? otherPlate : this);
+                contact.Transferred = true;
             }
         }
+        m_PlateContacts[otherPlate] = contact;
+    }
+
+    PlateController FindTransferSource(PlateController otherPlate)
+    {
+        bool held = IsHeld;
+        if (!held && !otherPlate.IsHeld)
+            return null;
+
+        // A held plate pours its food, or scoops from the other plate when empty.
+        PlateController source = m_Ingredients.Count > 0 && (held || otherPlate.m_Ingredients.Count == 0)
+            ? this : otherPlate;
+        PlateController target = source == this ? otherPlate : this;
+        return source.m_Ingredients.Count > 0 && target.CanAcceptAll(source.m_Ingredients) ? source : null;
+    }
+
+    void FixedUpdate()
+    {
+        m_ExpiredContacts.Clear();
+        double oldestContact = Time.fixedTimeAsDouble - Time.fixedDeltaTime * 1.5;
+        foreach (var contact in m_PlateContacts)
+            if (contact.Key == null || contact.Value.LastSeen < oldestContact)
+                m_ExpiredContacts.Add(contact.Key);
+        foreach (var plate in m_ExpiredContacts)
+            m_PlateContacts.Remove(plate);
+    }
+
+    void OnDisable()
+    {
+        m_PlateContacts.Clear();
+        m_ExpiredContacts.Clear();
     }
 
     public bool TryAddIngredient(IngredientKind type)
@@ -99,15 +149,12 @@ public class PlateController : MonoBehaviour
         return true;
     }
 
-    void TryTransferTo(PlateController targetPlate)
+    void TransferTo(PlateController targetPlate)
     {
-        if (!targetPlate.CanAcceptAll(m_Ingredients))
-            return;
-
-        foreach (IngredientKind item in m_Ingredients)
-            targetPlate.TryAddIngredient(item);
-
+        targetPlate.m_Ingredients.UnionWith(m_Ingredients);
+        targetPlate.m_NextTransferTime = Time.fixedTimeAsDouble + WashableDish.PlateTransferCooldown;
         m_Ingredients.Clear();
+        targetPlate.RefreshVisuals();
         RefreshVisuals();
     }
 

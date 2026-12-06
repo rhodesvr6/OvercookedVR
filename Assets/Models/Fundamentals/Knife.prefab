@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 4631804524581440632}
   - component: {fileID: 5355584997088598008}
   - component: {fileID: 6547724641962872488}
+  - component: {fileID: 7355000000000000001}
   m_Layer: 0
   m_Name: Knife
   m_TagString: Untagged
@@ -271,3 +272,15 @@ MonoBehaviour:
   m_LimitAngularVelocity: 0
   m_MaxLinearVelocityDelta: 10
   m_MaxAngularVelocityDelta: 20
+--- !u!114 &7355000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6936090167134725917}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32e37fa5848241f6a2ee1bb0271dab60, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ChoppingKnife

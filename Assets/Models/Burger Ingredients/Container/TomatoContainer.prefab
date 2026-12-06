@@ -36,6 +36,8 @@ Transform:
   m_Children:
   - {fileID: 2853798413297789547}
   - {fileID: 2903745615799642557}
+  - {fileID: 7354000000000000003}
+  - {fileID: 7354000000000000005}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!54 &4647963656856077035
@@ -139,9 +141,9 @@ MonoBehaviour:
   m_StartingInteractionStrengthFilters: []
   m_AutoFindParentInteractableInHierarchy: 0
   m_ParentInteractableObject: {fileID: 0}
-  m_AttachTransform: {fileID: 0}
+  m_AttachTransform: {fileID: 7354000000000000003}
   m_SecondaryAttachTransform: {fileID: 0}
-  m_UseDynamicAttach: 0
+  m_UseDynamicAttach: 1
   m_MatchAttachPosition: 1
   m_MatchAttachRotation: 1
   m_SnapToColliderVolume: 1
@@ -184,7 +186,7 @@ MonoBehaviour:
     m_RotationOrder: 4
   m_ThrowVelocityScale: 1.5
   m_ThrowAngularVelocityScale: 1
-  m_ForceGravityOnDetach: 0
+  m_ForceGravityOnDetach: 1
   m_UnparentTransformOnGrab: 1
   m_RetainTransformParent: 1
   m_StartingSingleGrabTransformers: []
@@ -207,20 +209,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 12f32dfb0a5a4be0ab191bf384acee38, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrashableFood
---- !u!114 &6458376158110001724
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2424447556051427875}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0b99319036bc4415979bb14c1b34c483, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::IngredientPreparation
-  m_WholeVisual: {fileID: 3229479119100080337}
-  m_PreparedVisual: {fileID: 2524265306778874631}
 --- !u!114 &797549221414824619
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -235,6 +223,84 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IngredientType
   type: 2
   requiredActiveChild: {fileID: 2524265306778874631}
+--- !u!114 &6458376158110001724
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2424447556051427875}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b99319036bc4415979bb14c1b34c483, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IngredientPreparation
+  m_WholeVisual: {fileID: 3229479119100080337}
+  m_PreparedVisual: {fileID: 2524265306778874631}
+  m_WholeGrabAnchor: {fileID: 7354000000000000003}
+  m_PreparedGrabAnchor: {fileID: 7354000000000000005}
+--- !u!1 &7354000000000000002
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7354000000000000003}
+  m_Layer: 0
+  m_Name: Whole Tomato Grab Anchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7354000000000000003
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7354000000000000002}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.02719663, y: -0.001338527, z: -0.43620315}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1273243235461256725}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7354000000000000004
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7354000000000000005}
+  m_Layer: 0
+  m_Name: Tomato Slice Grab Anchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7354000000000000005
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7354000000000000004}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.027200028, y: -0.2980615, z: -0.43620083}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1273243235461256725}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2310350955675995520
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -362,8 +428,28 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.08309064, y: 0.081959575, z: 0.07700469}
-  m_Center: {x: 0.0030523725, y: -0.00016674958, z: 0.00019084106}
+  m_Size: {x: 0.07966648, y: 0.07932821, z: 0.07899916}
+  m_Center: {x: 0.000023326756, y: -0.0029441945, z: 0.0001908667}
+--- !u!114 &2591084604066007269
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3229479119100080337}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0bc92f19bdc036439dd27784925264a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Choppable
+  chopsRequired: 6
+  minSwingSpeed: 1.25
+  chopCooldown: 0.35
+  slicedPrefab: {fileID: 0}
+  onChopped:
+    m_PersistentCalls:
+      m_Calls: []
+  m_ProgressBarPrefab: {fileID: 6521355936666451580, guid: 78a5690aa6714724fa729f9ffebfb686, type: 3}
 --- !u!65 &1417823790785442808
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -383,29 +469,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.12474245, y: 0.08135596, z: 0.12060076}
-  m_Center: {x: 0.02911737, y: -0.001444993, z: -0.005808919}
---- !u!114 &2591084604066007269
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3229479119100080337}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b0bc92f19bdc036439dd27784925264a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Choppable
-  chopsRequired: 3
-  minSwingSpeed: 0.5
-  chopCooldown: 0.35
-  allowKeyboardTest: 1
-  slicedPrefab: {fileID: 0}
-  onChopped:
-    m_PersistentCalls:
-      m_Calls: []
-  m_ProgressBarPrefab: {fileID: 6521355936666451580, guid: 78a5690aa6714724fa729f9ffebfb686, type: 3}
+  m_Size: {x: 0.07970177, y: 0.07901699, z: 0.078717165}
+  m_Center: {x: 0.000012208583, y: -0.0029068117, z: 0.00017442927}
 --- !u!1001 &4019701505991339929
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -491,11 +556,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 1499457697359256734, guid: 55704a25d8888e94f829701837b1497d, type: 3}
   m_PrefabInstance: {fileID: 4019701505991339929}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &2903745615799642557 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 2271208909750568484, guid: 55704a25d8888e94f829701837b1497d, type: 3}
-  m_PrefabInstance: {fileID: 4019701505991339929}
-  m_PrefabAsset: {fileID: 0}
 --- !u!65 &961081201348210273
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -517,3 +577,8 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.019872, y: 0.019872, z: 0.00199}
   m_Center: {x: 0, y: 0, z: 0.000112}
+--- !u!4 &2903745615799642557 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2271208909750568484, guid: 55704a25d8888e94f829701837b1497d, type: 3}
+  m_PrefabInstance: {fileID: 4019701505991339929}
+  m_PrefabAsset: {fileID: 0}

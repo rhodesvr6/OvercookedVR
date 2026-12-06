@@ -211,7 +211,7 @@ MonoBehaviour:
   m_ParentInteractableObject: {fileID: 0}
   m_AttachTransform: {fileID: 0}
   m_SecondaryAttachTransform: {fileID: 0}
-  m_UseDynamicAttach: 0
+  m_UseDynamicAttach: 1
   m_MatchAttachPosition: 1
   m_MatchAttachRotation: 1
   m_SnapToColliderVolume: 1
@@ -254,7 +254,7 @@ MonoBehaviour:
     m_RotationOrder: 4
   m_ThrowVelocityScale: 1.5
   m_ThrowAngularVelocityScale: 1
-  m_ForceGravityOnDetach: 0
+  m_ForceGravityOnDetach: 1
   m_UnparentTransformOnGrab: 1
   m_RetainTransformParent: 1
   m_StartingSingleGrabTransformers: []
@@ -331,10 +331,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b0bc92f19bdc036439dd27784925264a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Choppable
-  chopsRequired: 3
-  minSwingSpeed: 0.1
+  chopsRequired: 6
+  minSwingSpeed: 1.25
   chopCooldown: 0.35
-  allowKeyboardTest: 1
   slicedPrefab: {fileID: 3014621497865442771, guid: a5616d600c2fe424a9a2ce44aca60241, type: 3}
   onChopped:
     m_PersistentCalls:

@@ -1,28 +1,33 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 [DisallowMultipleComponent]
 [RequireComponent(typeof(BoxCollider))]
 public sealed class WashableDish : MonoBehaviour
 {
+    internal const float PlateTransferCooldown = 0.5f;
+
     [Tooltip("Check to soil this dish. This also works in Play mode.")]
     [SerializeField] bool m_IsDirty;
     [SerializeField] Renderer m_DishRenderer;
     [SerializeField] Material m_DirtyMaterial;
     [Tooltip("Cumulative scrubbing distance in meters.")]
-    [SerializeField, Min(0.01f)] float m_RequiredDistance = 1.5f;
+    [SerializeField, Min(0.01f)] float m_RequiredDistance = 3f;
     [Tooltip("Ignore relative movement smaller than this many meters per frame.")]
     [SerializeField, Min(0f)] float m_JitterThreshold = 0.002f;
 
     public bool IsDirty => m_IsDirty;
     public bool CanAcceptFood => !IsDirty;
     public float CleaningProgress => IsDirty ? Mathf.Clamp01(m_Distance / m_RequiredDistance) : 1f;
+    internal bool IsHeld => m_Grab != null && m_Grab.firstInteractorSelecting is XRBaseInputInteractor;
 
     Collider[] m_FoodHits = new Collider[16];
     int m_FoodHitCount;
     Vector3 FoodSurface => transform.TransformPoint(m_Plate.center + Vector3.forward * (m_Plate.size.z * 0.5f));
     BoxCollider m_Plate;
+    XRGrabInteractable m_Grab;
     Material m_CleanMaterial;
     bool m_AppliedDirty;
     float m_Distance;
@@ -34,6 +39,7 @@ public sealed class WashableDish : MonoBehaviour
     void Awake()
     {
         m_Plate = GetComponent<BoxCollider>();
+        m_Grab = GetComponent<XRGrabInteractable>();
         m_CleanMaterial = m_DishRenderer != null ? m_DishRenderer.sharedMaterial : null;
         ApplyDirtyState();
     }
@@ -98,11 +104,11 @@ public sealed class WashableDish : MonoBehaviour
     {
         if (!m_Plate.enabled)
             return null;
-        if (m_PreviousSponge != null && m_PreviousSponge.isActiveAndEnabled && m_PreviousSponge.Touches(m_Plate))
+        if (m_PreviousSponge != null && m_PreviousSponge.CanScrub(m_Plate))
             return m_PreviousSponge;
 
         foreach (DishSponge sponge in DishSponge.ActiveSponges)
-            if (sponge.Touches(m_Plate))
+            if (sponge.CanScrub(m_Plate))
                 return sponge;
         return null;
     }

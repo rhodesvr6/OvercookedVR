@@ -101,10 +101,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b0bc92f19bdc036439dd27784925264a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Choppable
-  chopsRequired: 3
-  minSwingSpeed: 1
+  chopsRequired: 6
+  minSwingSpeed: 1.25
   chopCooldown: 0.35
-  allowKeyboardTest: 1
   debugChopKey: 99
   slicedPrefab: {fileID: 0}
   onChopped:

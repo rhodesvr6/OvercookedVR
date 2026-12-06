@@ -9,6 +9,8 @@ public sealed class IngredientPreparation : MonoBehaviour
 {
     [SerializeField] GameObject m_WholeVisual;
     [SerializeField] GameObject m_PreparedVisual;
+    [SerializeField] Transform m_WholeGrabAnchor;
+    [SerializeField] Transform m_PreparedGrabAnchor;
 
     public IngredientPreparationState State { get; private set; }
     public bool IsPrepared => State == IngredientPreparationState.Prepared;
@@ -55,6 +57,9 @@ public sealed class IngredientPreparation : MonoBehaviour
         SetVisual(m_PreparedVisual, IsPrepared);
         if (grab != null)
         {
+            if (m_WholeGrabAnchor != null || m_PreparedGrabAnchor != null)
+                grab.attachTransform = IsPrepared ? m_PreparedGrabAnchor : m_WholeGrabAnchor;
+
             grab.colliders.Clear();
             foreach (var collider in GetComponentsInChildren<Collider>())
                 if (collider.enabled && !collider.isTrigger)

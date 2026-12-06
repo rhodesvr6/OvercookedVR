@@ -11,6 +11,9 @@ internal sealed class PlatedFood : MonoBehaviour
     XRGrabInteractable m_Grab;
     WashableDish m_Dish;
     WashableDish m_UnplatedFrom;
+    WashableDish m_TransferBlockedDish;
+    double m_NextTransferTime;
+    bool m_HasTransferredSincePlating;
     Vector3 m_LocalPosition;
     Quaternion m_LocalRotation;
     RigidbodyConstraints m_PreviousConstraints;
@@ -34,10 +37,19 @@ internal sealed class PlatedFood : MonoBehaviour
         Unplate();
     }
 
+    internal bool CanBeAssembledOn(WashableDish dish) =>
+        m_Dish == null || (m_Dish == dish && !m_HasTransferredSincePlating);
+
     internal void TryPlate(WashableDish dish, Vector3 surfaceOffset)
     {
-        if (m_Dish != null || !dish.CanAcceptFood)
+        if (!isActiveAndEnabled || !dish.CanAcceptFood)
             return;
+
+        if (m_Dish != null)
+        {
+            TryTransfer(dish, surfaceOffset);
+            return;
+        }
 
         if (m_Grab != null && m_Grab.isSelected)
         {
@@ -51,15 +63,33 @@ internal sealed class PlatedFood : MonoBehaviour
         if (m_Body.isKinematic)
             return;
 
-        m_Dish = dish;
         m_UnplatedFrom = null;
-        m_LocalPosition = dish.transform.InverseTransformPoint(transform.position + surfaceOffset);
-        m_LocalRotation = Quaternion.Inverse(dish.transform.rotation) * transform.rotation;
+        SetDishPose(dish, surfaceOffset);
         m_PreviousConstraints = m_Body.constraints;
         StopMotion();
         // XRI leaves constraints alone when grabbing. Restore them on selection while retaining the original body mode.
         m_Body.constraints = RigidbodyConstraints.FreezeAll;
         FollowDish();
+    }
+
+    void TryTransfer(WashableDish target, Vector3 surfaceOffset)
+    {
+        double now = Time.fixedTimeAsDouble;
+        if (now < m_NextTransferTime || target == m_Dish || target == m_TransferBlockedDish ||
+            !m_Dish.isActiveAndEnabled || !m_Dish.CanAcceptFood || (!m_Dish.IsHeld && !target.IsHeld))
+            return;
+
+        m_TransferBlockedDish = m_Dish;
+        SetDishPose(target, surfaceOffset);
+        m_NextTransferTime = now + WashableDish.PlateTransferCooldown;
+        m_HasTransferredSincePlating = true;
+    }
+
+    void SetDishPose(WashableDish dish, Vector3 surfaceOffset)
+    {
+        m_Dish = dish;
+        m_LocalPosition = dish.transform.InverseTransformPoint(transform.position + surfaceOffset);
+        m_LocalRotation = Quaternion.Inverse(dish.transform.rotation) * transform.rotation;
     }
 
     void OnGrabbed(SelectEnterEventArgs args)
@@ -77,6 +107,8 @@ internal sealed class PlatedFood : MonoBehaviour
             return;
 
         m_Dish = null;
+        m_TransferBlockedDish = null;
+        m_HasTransferredSincePlating = false;
         m_Body.constraints = m_PreviousConstraints;
     }
 
@@ -85,6 +117,9 @@ internal sealed class PlatedFood : MonoBehaviour
         if (m_UnplatedFrom != null && (m_Grab == null || !m_Grab.isSelected ||
             !m_UnplatedFrom.IsTouchingFood(m_Body)))
             m_UnplatedFrom = null;
+
+        if (m_TransferBlockedDish != null && !m_TransferBlockedDish.IsTouchingFood(m_Body))
+            m_TransferBlockedDish = null;
 
         FollowDish();
     }

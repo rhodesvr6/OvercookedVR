@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class FireSpreadManager : MonoBehaviour
@@ -7,39 +6,48 @@ public class FireSpreadManager : MonoBehaviour
     public static FireSpreadManager Instance { get; private set; }
 
     [Header("Spread Settings")]
-    [SerializeField] List<GameObject> m_FireObjects = new List<GameObject>();
+    [SerializeField] GameObject m_GroundFirePrefab;
     [Min(0.5f)] [SerializeField] float m_SpreadInterval = 5f;
 
-    Coroutine m_SpreadRoutine;
+    static readonly Vector2[] s_SpreadOffsets =
+    {
+        new Vector2(0f, 1.4f),
+        new Vector2(-0.65f, 2f),
+        new Vector2(0.65f, 2.6f),
+        new Vector2(0f, 3.2f)
+    };
 
     void Awake()
     {
         Instance = this;
     }
 
-    public void StartSpreading()
+    public void StartSpreading(Vector3 origin, Vector3 aisleDirection)
     {
-        if (m_SpreadRoutine == null)
-            m_SpreadRoutine = StartCoroutine(SpreadFireRoutine());
+        if (m_GroundFirePrefab != null)
+            StartCoroutine(SpreadFireRoutine(origin, aisleDirection));
     }
 
     public void StopSpreading()
     {
-        if (m_SpreadRoutine != null)
-        {
-            StopCoroutine(m_SpreadRoutine);
-            m_SpreadRoutine = null;
-        }
+        StopAllCoroutines();
     }
 
-    IEnumerator SpreadFireRoutine()
+    IEnumerator SpreadFireRoutine(Vector3 origin, Vector3 aisleDirection)
     {
-        foreach (GameObject fire in m_FireObjects)
+        Vector3 forward = Vector3.ProjectOnPlane(aisleDirection, Vector3.up).normalized;
+        Vector3 right = Vector3.Cross(Vector3.up, forward);
+        var wait = new WaitForSeconds(m_SpreadInterval);
+        foreach (Vector2 offset in s_SpreadOffsets)
         {
-            yield return new WaitForSeconds(m_SpreadInterval);
+            yield return wait;
 
-            if (fire != null)
-                fire.SetActive(true);
+            Vector3 position = origin + right * offset.x + forward * offset.y;
+            if (Physics.Raycast(position, Vector3.down, out RaycastHit surface, 3f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                Instantiate(m_GroundFirePrefab, surface.point + Vector3.up * 0.05f, Quaternion.identity, transform);
+            }
         }
     }
 }

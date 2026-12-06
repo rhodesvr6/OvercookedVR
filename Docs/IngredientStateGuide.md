@@ -19,7 +19,7 @@ On startup and after each state change, `RefreshAppearance()` activates the matc
 
 `raw_meat` keeps `Choppable` and a **trigger** collider for the knife. The root listens to `onChopped` and changes from Whole to Raw. Leave Choppable's **Sliced Prefab** empty; otherwise it also spawns a separate object. A separate solid collider on `raw_meat` is unnecessary when the root already has one.
 
-Choppable requires **10 separate knife contacts** by default (Chops Required in the Inspector). The knife must leave the trigger before the next chop; holding it against the ingredient adds no progress. Progress increases by one tenth per chop and completion invokes onChopped once. A short debounce prevents rapid contact jitter from adding extra chops.
+Chopping takes **six separate swings** by default. The player must hold the knife and move it at least **1.25 m/s** when it contacts the ingredient. Lift the knife clear between chops. Chops Required, Min Swing Speed, and Chop Cooldown are configurable in the Inspector.
 
 Only Raw beef can attach to `BeefPattyPan`. The pan supplies heat. After Cook Duration, the root changes to Cooked; after Burn Duration more heat, it changes to Burned. The pan attachment and heat logic are specific to beef.
 

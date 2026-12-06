@@ -27,7 +27,6 @@ public class BeefPattyPan : MonoBehaviour
 
     float m_FireTimer = 0f;
     bool m_HasIgnited = false;
-    GameObject m_ActiveFire;
 
     void Awake()
     {
@@ -96,15 +95,34 @@ public class BeefPattyPan : MonoBehaviour
             if (m_FireTimer >= m_BurnDelayAfterBurned && m_FirePrefab != null)
             {
                 m_HasIgnited = true;
-                Vector3 spawnPos = m_PattyAnchor != null ? m_PattyAnchor.position : transform.position;
-                m_ActiveFire = Instantiate(m_FirePrefab, spawnPos, Quaternion.identity);
-                FireSpreadManager.Instance?.StartSpreading();
+                Vector3 pattyPosition = m_PattyAnchor != null ? m_PattyAnchor.position : transform.position;
+                StoveHeatZone burner = FindClosestBurner(pattyPosition);
+                Vector3 firePosition = burner != null ? burner.BurnerPosition : pattyPosition;
+                Instantiate(m_FirePrefab, firePosition, Quaternion.identity);
+                if (burner != null)
+                    FireSpreadManager.Instance?.StartSpreading(firePosition, burner.AisleDirection);
             }
         }
         else if (!IsOnHeatSource || !isBurned)
         {
             m_FireTimer = 0f;
         }
+    }
+
+    StoveHeatZone FindClosestBurner(Vector3 pattyPosition)
+    {
+        StoveHeatZone closestBurner = null;
+        float closestDistance = float.PositiveInfinity;
+        foreach (StoveHeatZone source in m_HeatSources)
+        {
+            float distance = (source.BurnerPosition - pattyPosition).sqrMagnitude;
+            if (distance < closestDistance)
+            {
+                closestDistance = distance;
+                closestBurner = source;
+            }
+        }
+        return closestBurner;
     }
 
     void SetPattyCollisionIgnored(BeefPattyCooking patty, bool ignore)

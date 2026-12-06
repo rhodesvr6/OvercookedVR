@@ -163,7 +163,7 @@ MonoBehaviour:
   m_ParentInteractableObject: {fileID: 0}
   m_AttachTransform: {fileID: 0}
   m_SecondaryAttachTransform: {fileID: 0}
-  m_UseDynamicAttach: 0
+  m_UseDynamicAttach: 1
   m_MatchAttachPosition: 1
   m_MatchAttachRotation: 1
   m_SnapToColliderVolume: 1
@@ -206,7 +206,7 @@ MonoBehaviour:
     m_RotationOrder: 4
   m_ThrowVelocityScale: 1.5
   m_ThrowAngularVelocityScale: 1
-  m_ForceGravityOnDetach: 0
+  m_ForceGravityOnDetach: 1
   m_UnparentTransformOnGrab: 1
   m_RetainTransformParent: 1
   m_StartingSingleGrabTransformers: []
@@ -532,7 +532,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8093221418430439827, guid: 017bf837db5223449a4c557436ac6d27, type: 3}
       propertyPath: minSwingSpeed
-      value: 0.5
+      value: 1.25
       objectReference: {fileID: 0}
     - target: {fileID: -8093221418430439827, guid: 017bf837db5223449a4c557436ac6d27, type: 3}
       propertyPath: m_ProgressBarPrefab

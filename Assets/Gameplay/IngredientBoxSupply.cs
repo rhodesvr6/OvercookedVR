@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
@@ -77,6 +76,8 @@ public sealed class IngredientBoxSupply : MonoBehaviour
         // Its own Awake initializes Whole and selects the matching child model.
         m_Stock = Instantiate(m_IngredientPrefab, m_SpawnPoint.position, m_SpawnPoint.rotation);
         m_Grab = m_Stock.GetComponent<XRGrabInteractable>();
+        m_Grab.useDynamicAttach = true;
+        m_Grab.forceGravityOnDetach = true;
         m_Body = m_Stock.GetComponent<Rigidbody>();
         m_OriginalKinematic = m_Body.isKinematic;
         m_OriginalGravity = m_Body.useGravity;
@@ -90,19 +91,12 @@ public sealed class IngredientBoxSupply : MonoBehaviour
         bool gravity = m_OriginalGravity;
         grab.selectExited.AddListener(_ =>
         {
-            if (isActiveAndEnabled)
-                StartCoroutine(RestoreReleasedPhysics(body, grab, kinematic, gravity));
-        });
-    }
+            if (body == null || grab.isSelected || !grab.enabled)
+                return;
 
-    static IEnumerator RestoreReleasedPhysics(Rigidbody body, XRGrabInteractable grab, bool kinematic, bool gravity)
-    {
-        // XR restores its cached pre-grab physics during its deferred detach.
-        yield return null;
-        if (body != null && grab != null && !grab.isSelected && grab.enabled)
-        {
+            // XR has restored its cached grab state. Apply the released state before it adds throw velocity.
             body.isKinematic = kinematic;
-            body.useGravity = gravity;
-        }
+            body.useGravity = gravity || grab.forceGravityOnDetach;
+        });
     }
 }

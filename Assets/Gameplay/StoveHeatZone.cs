@@ -10,6 +10,10 @@ public class StoveHeatZone : MonoBehaviour
     readonly List<Collider> m_Expired = new List<Collider>();
     BoxCollider m_Zone;
 
+    public Vector3 BurnerPosition => transform.TransformPoint(m_Zone.center);
+    // The stove model faces local -Y because its local Z axis points up.
+    public Vector3 AisleDirection => -transform.up;
+
     void Awake()
     {
         m_Zone = GetComponent<BoxCollider>();
