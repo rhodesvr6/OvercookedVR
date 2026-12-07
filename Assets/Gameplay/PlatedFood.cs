@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -39,6 +40,26 @@ internal sealed class PlatedFood : MonoBehaviour
 
     internal bool CanBeAssembledOn(WashableDish dish) =>
         m_Dish == null || (m_Dish == dish && !m_HasTransferredSincePlating);
+
+    internal bool AddIngredientsForServing(List<IngredientKind> ingredients)
+    {
+        if (TryGetComponent(out BunAssembler bun))
+        {
+            ingredients.AddRange(bun.GetIngredients());
+            return true;
+        }
+        if (TryGetComponent(out IngredientType food) && food.IsReady())
+        {
+            ingredients.Add(food.type);
+            return true;
+        }
+        if (TryGetComponent(out BeefPattyCooking patty) && patty.State == BeefPattyState.Cooked)
+        {
+            ingredients.Add(IngredientKind.CookedPatty);
+            return true;
+        }
+        return false;
+    }
 
     internal void TryPlate(WashableDish dish, Vector3 surfaceOffset)
     {
@@ -87,7 +108,10 @@ internal sealed class PlatedFood : MonoBehaviour
 
     void SetDishPose(WashableDish dish, Vector3 surfaceOffset)
     {
+        if (m_Dish != null)
+            m_Dish.RemovePlatedFood(this);
         m_Dish = dish;
+        m_Dish.AddPlatedFood(this);
         m_LocalPosition = dish.transform.InverseTransformPoint(transform.position + surfaceOffset);
         m_LocalRotation = Quaternion.Inverse(dish.transform.rotation) * transform.rotation;
     }
@@ -106,6 +130,8 @@ internal sealed class PlatedFood : MonoBehaviour
         if (ReferenceEquals(m_Dish, null))
             return;
 
+        if (m_Dish != null)
+            m_Dish.RemovePlatedFood(this);
         m_Dish = null;
         m_TransferBlockedDish = null;
         m_HasTransferredSincePlating = false;

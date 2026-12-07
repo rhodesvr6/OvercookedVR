@@ -396,6 +396,7 @@ PrefabInstance:
     m_RemovedComponents:
     - {fileID: 8589382248303548934, guid: 99d472043485e2347b2ea7cade12fd47, type: 3}
     - {fileID: 7715504084281101222, guid: 99d472043485e2347b2ea7cade12fd47, type: 3}
+    - {fileID: 4210494285518182680, guid: 99d472043485e2347b2ea7cade12fd47, type: 3}
     - {fileID: 9005623453548609075, guid: 99d472043485e2347b2ea7cade12fd47, type: 3}
     - {fileID: 6607669251656146734, guid: 99d472043485e2347b2ea7cade12fd47, type: 3}
     - {fileID: 7354000000000000001, guid: 99d472043485e2347b2ea7cade12fd47, type: 3}

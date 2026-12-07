@@ -25,6 +25,7 @@ public class PlateController : MonoBehaviour
     }
 
     bool CanAcceptFood => m_WashableDish == null || m_WashableDish.CanAcceptFood;
+    internal bool HasFood => m_Ingredients.Count > 0;
     bool IsHeld => m_Grab != null && m_Grab.firstInteractorSelecting is XRBaseInputInteractor;
 
     void Awake()
@@ -134,6 +135,14 @@ public class PlateController : MonoBehaviour
 
         RefreshVisuals();
         return true;
+    }
+
+    internal void TakeFoodForServing(List<IngredientKind> ingredients)
+    {
+        ingredients.AddRange(m_Ingredients);
+        m_Ingredients.Clear();
+        m_NextTransferTime = 0;
+        RefreshVisuals();
     }
 
     public bool CanAcceptAll(HashSet<IngredientKind> incoming)

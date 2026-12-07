@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -22,8 +23,10 @@ public sealed class WashableDish : MonoBehaviour
     public bool CanAcceptFood => !IsDirty;
     public float CleaningProgress => IsDirty ? Mathf.Clamp01(m_Distance / m_RequiredDistance) : 1f;
     internal bool IsHeld => m_Grab != null && m_Grab.firstInteractorSelecting is XRBaseInputInteractor;
+    internal bool HasPlatedFood => m_PlacedFood.Count > 0;
 
     Collider[] m_FoodHits = new Collider[16];
+    readonly List<PlatedFood> m_PlacedFood = new List<PlatedFood>();
     int m_FoodHitCount;
     Vector3 FoodSurface => transform.TransformPoint(m_Plate.center + Vector3.forward * (m_Plate.size.z * 0.5f));
     BoxCollider m_Plate;
@@ -49,6 +52,28 @@ public sealed class WashableDish : MonoBehaviour
         m_IsDirty = dirty;
         if (m_Plate != null && m_AppliedDirty != dirty)
             ApplyDirtyState();
+    }
+
+    internal void AddPlatedFood(PlatedFood food) => m_PlacedFood.Add(food);
+
+    internal void RemovePlatedFood(PlatedFood food) => m_PlacedFood.Remove(food);
+
+    internal bool TakeFoodForServing(List<IngredientKind> ingredients)
+    {
+        bool recognized = true;
+        for (int i = m_PlacedFood.Count - 1; i >= 0; i--)
+        {
+            PlatedFood food = m_PlacedFood[i];
+            if (food == null)
+                continue;
+
+            if (!food.AddIngredientsForServing(ingredients))
+                recognized = false;
+            food.gameObject.SetActive(false);
+            Destroy(food.gameObject);
+        }
+        m_PlacedFood.Clear();
+        return recognized;
     }
 
     void ApplyDirtyState()
