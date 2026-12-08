@@ -36,6 +36,7 @@ public sealed class CustomerOrders : MonoBehaviour
     int m_LastDisplayedSecond = -1;
     int m_Score;
     int m_ConsecutiveOrders;
+    bool m_OrdersStarted;
     int ElapsedSeconds => (int)(Time.timeAsDouble - m_StartedAt);
     int ComboMultiplier => Mathf.Max(1, m_ConsecutiveOrders);
 
@@ -73,9 +74,17 @@ public sealed class CustomerOrders : MonoBehaviour
         return text;
     }
 
-    void Start() => m_StartedAt = Time.timeAsDouble;
-
-    void Update() => UpdateOrdersIfNeeded(ElapsedSeconds);
+    void Update()
+    {
+        if (!KitchenSessionController.IsGameplayRunning)
+            return;
+        if (!m_OrdersStarted)
+        {
+            m_OrdersStarted = true;
+            m_StartedAt = Time.timeAsDouble;
+        }
+        UpdateOrdersIfNeeded(ElapsedSeconds);
+    }
 
     void UpdateOrdersIfNeeded(int elapsedSeconds)
     {
@@ -105,6 +114,8 @@ public sealed class CustomerOrders : MonoBehaviour
 
     internal bool TryServe(List<IngredientKind> ingredients)
     {
+        if (!KitchenSessionController.IsGameplayRunning)
+            return false;
         int elapsedSeconds = ElapsedSeconds;
         UpdateOrdersIfNeeded(elapsedSeconds);
         for (int i = 0; i < m_Orders.Count; i++)
@@ -153,6 +164,9 @@ public sealed class CustomerOrders : MonoBehaviour
 
     void LateUpdate()
     {
+        m_Canvas.enabled = KitchenSessionController.IsGameplayRunning;
+        if (!m_Canvas.enabled)
+            return;
         if (m_PlayerCamera == null || !m_PlayerCamera.isActiveAndEnabled)
             m_PlayerCamera = Camera.main;
 
