@@ -16,7 +16,7 @@ public sealed class ChoppingKnife : MonoBehaviour
 
     BoxCollider m_KnifeCollider;
     XRGrabInteractable m_Grab;
-    IXRSelectInteractor m_Holder;
+    XRBaseInputInteractor m_Holder;
     Vector3 m_PreviousPosition;
     float m_SwingSpeed;
 
@@ -34,7 +34,7 @@ public sealed class ChoppingKnife : MonoBehaviour
 
     void FixedUpdate()
     {
-        var holder = KitchenReplication.IsHeld(m_Grab) ? m_Grab.firstInteractorSelecting : null;
+        var holder = m_Grab.firstInteractorSelecting as XRBaseInputInteractor;
         Vector3 position = transform.TransformPoint(m_KnifeCollider.center);
 
         // Instantaneous XR grabs move the transform directly, so Rigidbody velocity can be zero.

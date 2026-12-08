@@ -9,17 +9,6 @@ public class BunAssembler : MonoBehaviour
     [SerializeField] GameObject m_TomatoVisual;
 
     readonly HashSet<IngredientKind> m_Ingredients = new HashSet<IngredientKind> { IngredientKind.Bun };
-    internal int ReplicaIngredients
-    {
-        get => KitchenIngredientLayers.Encode(m_Ingredients);
-        set
-        {
-            if (value == ReplicaIngredients)
-                return;
-            KitchenIngredientLayers.Apply(value, m_Ingredients);
-            RefreshVisuals();
-        }
-    }
 
     void Awake()
     {
@@ -28,8 +17,6 @@ public class BunAssembler : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (KitchenReplication.IsReplica)
-            return;
         IngredientType food = other.GetComponentInParent<IngredientType>();
         if (food == null || !food.IsReady())
             return;

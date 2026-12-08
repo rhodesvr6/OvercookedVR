@@ -28,19 +28,6 @@ public class PawTriggerBlendShape : MonoBehaviour
     [SerializeField]
     float m_DeadZone = 0.05f;
 
-    internal XRNode Hand => m_Hand;
-    internal float Weight
-    {
-        get => HasBlendShape ? m_PawRenderer.GetBlendShapeWeight(m_BlendShapeIndex) : 0f;
-        set
-        {
-            if (HasBlendShape)
-                m_PawRenderer.SetBlendShapeWeight(m_BlendShapeIndex, value);
-        }
-    }
-    bool HasBlendShape => m_PawRenderer != null && m_PawRenderer.sharedMesh != null &&
-        m_BlendShapeIndex >= 0 && m_BlendShapeIndex < m_PawRenderer.sharedMesh.blendShapeCount;
-
     void Reset()
     {
         m_PawRenderer = GetComponent<SkinnedMeshRenderer>();
@@ -54,7 +41,12 @@ public class PawTriggerBlendShape : MonoBehaviour
 
     void Update()
     {
-        if (!HasBlendShape)
+        if (m_PawRenderer == null)
+            return;
+
+        var pawMesh = m_PawRenderer.sharedMesh;
+        if (pawMesh == null || m_BlendShapeIndex < 0 ||
+            m_BlendShapeIndex >= pawMesh.blendShapeCount)
             return;
 
         var controller = InputDevices.GetDeviceAtXRNode(m_Hand);
@@ -63,6 +55,6 @@ public class PawTriggerBlendShape : MonoBehaviour
 
         triggerValue = triggerValue <= m_DeadZone ? 0f : triggerValue;
         var weight = Mathf.Lerp(m_OpenWeight, m_ClosedWeight, triggerValue);
-        Weight = weight;
+        m_PawRenderer.SetBlendShapeWeight(m_BlendShapeIndex, weight);
     }
 }

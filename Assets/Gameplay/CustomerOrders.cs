@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -66,7 +65,7 @@ public sealed class CustomerOrders : MonoBehaviour
 
     void Update()
     {
-        if (KitchenReplication.IsReplica || !KitchenSessionController.IsGameplayRunning || m_IsRoundOver)
+        if (!KitchenSessionController.IsGameplayRunning || m_IsRoundOver)
             return;
 
         if (!m_OrdersStarted)
@@ -89,35 +88,6 @@ public sealed class CustomerOrders : MonoBehaviour
 
         RefreshTimer();
         UpdateOrdersIfNeeded(ElapsedSeconds);
-        RefreshOrderProgress();
-    }
-
-    internal void PublishRound(NetworkKitchenPlayer player, ClientRpcParams recipients)
-    {
-        int elapsed = ElapsedSeconds;
-        var orders = new int[m_Orders.Count * 2];
-        for (int i = 0; i < m_Orders.Count; i++)
-        {
-            orders[i * 2] = m_Orders[i].Recipe;
-            orders[i * 2 + 1] = m_Orders[i].ExpiresAt - elapsed;
-        }
-        player.KitchenOrdersClientRpc(m_RemainingSeconds, m_Score, m_IsRoundOver, orders, recipients);
-    }
-
-    internal void ApplyRound(float remaining, int score, bool roundOver, int[] orders)
-    {
-        m_RemainingSeconds = remaining;
-        m_Score = score;
-        m_IsRoundOver = roundOver;
-        m_StartedAt = Time.timeAsDouble;
-        m_Orders.Clear();
-        for (int i = 0; i + 1 < orders.Length; i += 2)
-            m_Orders.Add((orders[i], orders[i + 1]));
-        if (m_EndGamePanel != null)
-            m_EndGamePanel.SetActive(roundOver);
-        RefreshScore();
-        RefreshTimer();
-        RefreshOrderList(0);
         RefreshOrderProgress();
     }
 

@@ -12,8 +12,6 @@ public sealed class ChoppingBoard : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (KitchenReplication.IsReplica)
-            return;
         m_Current.Clear();
         if (m_SurfaceZone != null && m_SurfaceZone.enabled)
         {

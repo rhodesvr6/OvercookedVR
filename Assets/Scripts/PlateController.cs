@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 public class PlateController : MonoBehaviour
 {
@@ -25,18 +26,7 @@ public class PlateController : MonoBehaviour
 
     bool CanAcceptFood => m_WashableDish == null || m_WashableDish.CanAcceptFood;
     internal bool HasFood => m_Ingredients.Count > 0;
-    bool IsHeld => KitchenReplication.IsHeld(m_Grab);
-    internal int ReplicaIngredients
-    {
-        get => KitchenIngredientLayers.Encode(m_Ingredients);
-        set
-        {
-            if (value == ReplicaIngredients)
-                return;
-            KitchenIngredientLayers.Apply(value, m_Ingredients);
-            RefreshVisuals();
-        }
-    }
+    bool IsHeld => m_Grab != null && m_Grab.firstInteractorSelecting is XRBaseInputInteractor;
 
     void Awake()
     {
@@ -47,8 +37,6 @@ public class PlateController : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (KitchenReplication.IsReplica)
-            return;
         var otherPlate = other.GetComponentInParent<PlateController>();
         if (otherPlate != null)
         {
@@ -91,7 +79,7 @@ public class PlateController : MonoBehaviour
     void TryTransferWith(PlateController otherPlate)
     {
         // One plate tracks each pair. Several collider pairs can report the same contact.
-        if (KitchenReplication.IsReplica || otherPlate == null || GetInstanceID() >= otherPlate.GetInstanceID() ||
+        if (otherPlate == null || GetInstanceID() >= otherPlate.GetInstanceID() ||
             !isActiveAndEnabled || !otherPlate.isActiveAndEnabled)
             return;
 

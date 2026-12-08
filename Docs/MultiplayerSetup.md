@@ -15,18 +15,16 @@ The project is already linked to a Unity Cloud project. That project's administr
 
 The packages are pinned in `Packages/manifest.json`, and Unity resolves their dependencies in `packages-lock.json`: Netcode for GameObjects 2.14.0, Multiplayer Services 2.5.1, and Unity Transport 2.7.5. Build profiles using their own scene lists must include StartScene first and OvercookedScene second.
 
-## Test a shared kitchen
+## Test the first milestone
 
-1. For standalone Quest, select **File → Build Profiles → Meta Quest**, build one APK, and install that same APK on both headsets. Use matching project revisions on all players.
+1. Build the game for the target platform; use the same project revision on both players.
 2. Run one player in the Editor and one standalone build (or two builds on separate devices). Use the XR Interaction Simulator for desktop input as needed.
 3. Check Single Player starts offline.
 4. Host on player one, join with the displayed code on player two, and confirm 2/4 on both menus. Press Start kitchen on the host and verify both load the kitchen with exactly one local XR rig each.
-5. Move each controller and squeeze the grip. The other player should see both paws move and close. Take turns grabbing the same knife or pan, and try grabbing it at the same time. Only one player should be able to move it.
-6. Have the joining player open a box, take and chop an ingredient, cook a patty, and serve an order. Verify both players see the same ingredients, cooking state, plates, order queue, countdown, and score. Also check throwing food away and extinguishing a fire.
-7. Have the joining player disconnect while holding a tool. The host should see the tool drop. Rejoin and verify the kitchen still shows the current objects, dishes, timer, and score.
-8. Try an invalid code and confirm the menu reports failure and lets the player retry. Leave on the host and verify the client returns to the menu.
+5. Try an invalid code and confirm the menu reports failure and lets the player retry.
+6. Leave on the client and confirm the host's count returns to 1/4. Leave on the host and verify the client returns to the menu after disconnecting.
 
-The host runs kitchen physics, ingredient supplies, preparation, cooking, plating, washing, fires, and order scoring. A joining player's grabs are applied to that shared kitchen, and the latest kitchen state is sent to players who join during the round. The session ends when the host leaves.
+Connections synchronize the kitchen scene and spawn a NetworkKitchenPlayer for each participant. Ingredients, grabbing, cooking, chopping, orders, and score are still local. There is no automatic host migration.
 
 ## Player bodies
 
@@ -34,7 +32,7 @@ The four models are imported under `Assets/Models/PlayerBodies`. After import, K
 
 The host assigns the first unused slot: 0 Mori Calliope, 1 Amelia Watson, 2 Gawr Gura, 3 Takanashi Kiara. Disconnecting despawns that player's body and frees the slot. Avatar selection is a server-written NetworkVariable, so late joiners receive the current selection. The owner sends headset position and yaw at 20 updates per second; remote bodies interpolate movement. Models are uniformly scaled to about 1.31 metres tall, matching the kitchen rig's configured CharacterController height (0.77 times world Y scale 1.7070756). Head Offset defaults to about 1.36 metres below the headset so each model's top sits 5 cm below it. This is a visual baseline based on the saved rig, not automatic calibration to a user's tracked height. Head tilt does not tilt the body.
 
-The local player's own body is hidden. Each player uses the existing kitchen XR rig, camera, and controller paws. Other players see a copy of both paw models driven by that player's controller positions, rotations, and grip weights. Single player continues using the existing local rig.
+The local player's own body is hidden. The existing XR rig, camera, and paws remain local; no second camera, AudioListener, or XR rig is spawned. This step does not synchronize the paws yet. Single player continues using the existing local rig without a network avatar.
 
 For testing, wait for **Kitchen avatars ready** in the Console, then use matching builds on both players. Move apart from the common starting position: each player should see the other's assigned body following headset movement. Add a third player to check unique slots and late-join visibility, then disconnect and rejoin to verify slot reuse. Inspect the prefab to adjust body scale, orientation, or Head Offset if needed.
 

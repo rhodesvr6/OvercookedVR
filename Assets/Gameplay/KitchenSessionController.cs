@@ -52,7 +52,6 @@ public sealed class KitchenSessionController : MonoBehaviour
         m_Network = network.AddComponent<NetworkManager>();
         m_Network.NetworkConfig = new NetworkConfig
         {
-            ProtocolVersion = 1,
             NetworkTransport = transport,
             EnableSceneManagement = true,
             PlayerPrefab = Resources.Load<GameObject>("NetworkKitchenPlayer"),
@@ -110,9 +109,6 @@ public sealed class KitchenSessionController : MonoBehaviour
 
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (scene.name == KitchenSceneName)
-            KitchenReplication.Create(scene, m_Network);
-
         if (scene.name == KitchenSceneName && Mode != PlayMode.Menu)
         {
             StartGameplay();

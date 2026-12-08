@@ -8,7 +8,6 @@ public class FireSpreadManager : MonoBehaviour
     [Header("Spread Settings")]
     [SerializeField] GameObject m_GroundFirePrefab;
     [Min(0.5f)] [SerializeField] float m_SpreadInterval = 5f;
-    internal GameObject GroundFirePrefab => m_GroundFirePrefab;
 
     static readonly Vector2[] s_SpreadOffsets =
     {
@@ -25,7 +24,7 @@ public class FireSpreadManager : MonoBehaviour
 
     public void StartSpreading(Vector3 origin, Vector3 aisleDirection)
     {
-        if (!KitchenReplication.IsReplica && m_GroundFirePrefab != null)
+        if (m_GroundFirePrefab != null)
             StartCoroutine(SpreadFireRoutine(origin, aisleDirection));
     }
 
@@ -47,7 +46,7 @@ public class FireSpreadManager : MonoBehaviour
             if (Physics.Raycast(position, Vector3.down, out RaycastHit surface, 3f,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
-                KitchenReplication.Spawn(m_GroundFirePrefab, surface.point + Vector3.up * 0.05f, Quaternion.identity, transform);
+                Instantiate(m_GroundFirePrefab, surface.point + Vector3.up * 0.05f, Quaternion.identity, transform);
             }
         }
     }
