@@ -206,12 +206,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4147ab9bc1644439c073d9d6c25de39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BeefPattyPan
+  m_BurnAlarmVolume: 0.8
+  m_BurnAlarmClip: {fileID: 8300000, guid: 47d87314f45049329c6d1e2abfba481f, type: 3}
+  m_FryingVolume: 0.7
+  m_FryingClip: {fileID: 8300000, guid: 977756bb7cd142159f580ee7933788d4, type: 3}
   m_PattyAnchor: {fileID: 5653115556701289782}
   m_LoadingZone: {fileID: 5653115556701289786}
   m_SmokeEffect: {fileID: 3176192533726596069}
   m_OnHeatSource: 0
   m_FirePrefab: {fileID: 5712219488875869251, guid: 29f4c72f9a1d9d446945740c2819895b, type: 3}
-  m_BurnDelayAfterBurned: 1
+  m_BurnDelayAfterBurned: 5
 --- !u!114 &3176192533726596069
 MonoBehaviour:
   m_ObjectHideFlags: 0

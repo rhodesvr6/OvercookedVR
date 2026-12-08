@@ -284,3 +284,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 32e37fa5848241f6a2ee1bb0271dab60, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::ChoppingKnife
+  m_ChopClips:
+  - {fileID: 8300000, guid: b1255c01bad54ae385aa9a4b9413b964, type: 3}
+  - {fileID: 8300000, guid: 169cd027770148408411a7ce6111464a, type: 3}
+  - {fileID: 8300000, guid: e67090ddbd1d44bbaacd6452640d67e0, type: 3}
+  m_ChopVolume: 0.7

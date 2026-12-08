@@ -14,6 +14,10 @@ public sealed class ServingConveyor : MonoBehaviour
 
     [SerializeField] CustomerOrders m_Orders;
     [SerializeField] Transform m_ReturnTable;
+    [SerializeField] AudioClip m_OrderSuccessClip;
+    [SerializeField] AudioClip m_OrderErrorClip;
+    [SerializeField, Range(0f, 1f)] float m_OrderVolume = 0.7f;
+    AudioSource m_OrderAudio;
 
     readonly List<IngredientKind> m_ServedIngredients = new List<IngredientKind>();
     readonly List<StackedPlate> m_ReturnStack = new List<StackedPlate>();
@@ -46,6 +50,10 @@ public sealed class ServingConveyor : MonoBehaviour
     {
         m_ServingZone = GetComponent<BoxCollider>();
         m_TableSurface = m_ReturnTable != null ? m_ReturnTable.GetComponent<Collider>() : null;
+        m_OrderAudio = gameObject.AddComponent<AudioSource>();
+        m_OrderAudio.playOnAwake = false;
+        m_OrderAudio.spatialBlend = 0f;
+        m_OrderAudio.priority = 64;
     }
 
     void OnTriggerStay(Collider other)
@@ -68,8 +76,13 @@ public sealed class ServingConveyor : MonoBehaviour
         if (plate != null)
             plate.TakeFoodForServing(m_ServedIngredients);
         bool foodRecognized = dish.TakeFoodForServing(m_ServedIngredients);
-        if (foodRecognized && m_Orders != null)
-            m_Orders.TryServe(m_ServedIngredients);
+        if (m_Orders != null)
+        {
+            bool accepted = foodRecognized && m_Orders.TryServe(m_ServedIngredients);
+            AudioClip feedback = accepted ? m_OrderSuccessClip : m_OrderErrorClip;
+            if (feedback != null)
+                m_OrderAudio.PlayOneShot(feedback, m_OrderVolume);
+        }
 
         dish.SetDirty(true);
         dish.gameObject.SetActive(false);
@@ -170,6 +183,8 @@ public sealed class ServingConveyor : MonoBehaviour
 
     void OnDisable()
     {
+        if (m_OrderAudio != null)
+            m_OrderAudio.Stop();
         foreach (var plate in m_ReturnStack)
             ReleaseStackedPlate(plate);
         m_ReturnStack.Clear();

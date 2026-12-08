@@ -10,6 +10,9 @@ public class FireExtinguisher : MonoBehaviour
     [SerializeField] ParticleSystem m_FoamParticles;
     [SerializeField] float m_SprayRange = 3f;
     [SerializeField] float m_SprayRadius = 0.35f;
+    [SerializeField] AudioClip m_SprayClip;
+    [SerializeField, Range(0f, 1f)] float m_SprayVolume = 0.5f;
+    AudioSource m_SprayAudio;
 
     XRGrabInteractable m_Grab;
     bool m_IsSpraying;
@@ -17,6 +20,15 @@ public class FireExtinguisher : MonoBehaviour
     void Awake()
     {
         m_Grab = GetComponent<XRGrabInteractable>();
+        m_SprayAudio = gameObject.AddComponent<AudioSource>();
+        m_SprayAudio.playOnAwake = false;
+        m_SprayAudio.loop = true;
+        m_SprayAudio.clip = m_SprayClip;
+        m_SprayAudio.volume = m_SprayVolume;
+        m_SprayAudio.spatialBlend = 1f;
+        m_SprayAudio.dopplerLevel = 0f;
+        m_SprayAudio.minDistance = 0.5f;
+        m_SprayAudio.maxDistance = 10f;
     }
 
     void OnEnable()
@@ -28,6 +40,7 @@ public class FireExtinguisher : MonoBehaviour
 
     void OnDisable()
     {
+        StopSpray();
         m_Grab.activated.RemoveListener(OnStartSpray);
         m_Grab.deactivated.RemoveListener(OnStopSpray);
         m_Grab.selectExited.RemoveListener(OnDropped);
@@ -35,7 +48,11 @@ public class FireExtinguisher : MonoBehaviour
 
     void OnStartSpray(ActivateEventArgs args)
     {
+        if (m_IsSpraying)
+            return;
         m_IsSpraying = true;
+        if (m_SprayAudio.clip != null)
+            m_SprayAudio.Play();
         if (m_FoamParticles != null)
             m_FoamParticles.Play();
     }
@@ -53,6 +70,8 @@ public class FireExtinguisher : MonoBehaviour
     void StopSpray()
     {
         m_IsSpraying = false;
+        if (m_SprayAudio != null)
+            m_SprayAudio.Stop();
         if (m_FoamParticles != null)
             m_FoamParticles.Stop();
     }

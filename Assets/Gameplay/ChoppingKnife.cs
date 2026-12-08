@@ -6,6 +6,14 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 [RequireComponent(typeof(BoxCollider), typeof(XRGrabInteractable))]
 public sealed class ChoppingKnife : MonoBehaviour
 {
+    [SerializeField, Range(0f, 1f)] float m_ChopHapticAmplitude = 0.35f;
+    [SerializeField, Min(0f)] float m_ChopHapticDuration = 0.06f;
+    [SerializeField] AudioClip[] m_ChopClips;
+    [SerializeField, Range(0f, 1f)] float m_ChopVolume = 0.7f;
+
+    AudioSource m_ChopAudio;
+    int m_LastChopClip = -1;
+
     BoxCollider m_KnifeCollider;
     XRGrabInteractable m_Grab;
     XRBaseInputInteractor m_Holder;
@@ -16,6 +24,12 @@ public sealed class ChoppingKnife : MonoBehaviour
     {
         m_KnifeCollider = GetComponent<BoxCollider>();
         m_Grab = GetComponent<XRGrabInteractable>();
+        m_ChopAudio = gameObject.AddComponent<AudioSource>();
+        m_ChopAudio.playOnAwake = false;
+        m_ChopAudio.spatialBlend = 1f;
+        m_ChopAudio.dopplerLevel = 0f;
+        m_ChopAudio.minDistance = 0.5f;
+        m_ChopAudio.maxDistance = 12f;
     }
 
     void FixedUpdate()
@@ -35,11 +49,34 @@ public sealed class ChoppingKnife : MonoBehaviour
     {
         m_Holder = null;
         m_SwingSpeed = 0f;
+        if (m_ChopAudio != null)
+            m_ChopAudio.Stop();
     }
 
     public bool CanChop(float minimumSpeed)
     {
         return isActiveAndEnabled && m_Holder != null &&
             ReferenceEquals(m_Grab.firstInteractorSelecting, m_Holder) && m_SwingSpeed >= minimumSpeed;
+    }
+
+    public void PlayChopFeedback()
+    {
+        if (!isActiveAndEnabled)
+            return;
+
+        if (m_ChopClips != null && m_ChopClips.Length > 0)
+        {
+            // Avoid repeating the same take on consecutive chops.
+            int index = m_LastChopClip < 0 || m_ChopClips.Length == 1
+                ? Random.Range(0, m_ChopClips.Length)
+                : (m_LastChopClip + Random.Range(1, m_ChopClips.Length)) % m_ChopClips.Length;
+            m_LastChopClip = index;
+            if (m_ChopClips[index] != null)
+                m_ChopAudio.PlayOneShot(m_ChopClips[index], m_ChopVolume);
+        }
+
+        if (isActiveAndEnabled && m_ChopHapticAmplitude > 0f && m_ChopHapticDuration > 0f &&
+            m_Grab.firstInteractorSelecting is XRBaseInputInteractor holder)
+            holder.SendHapticImpulse(m_ChopHapticAmplitude, m_ChopHapticDuration);
     }
 }

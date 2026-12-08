@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,9 +6,9 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Canvas))]
 public sealed class CustomerOrders : MonoBehaviour
 {
-    const int OrderIntervalSeconds = 40;
+    const int OrderIntervalSeconds = 20;
+    const int MinimumActiveOrders = 2;
     const int BaseOrderSeconds = 50;
-    const int ReferenceScreenHeight = 900;
     const int PointsPerIngredient = 20;
     const int TipPoints = 10;
     const int MaxCombo = 4;
@@ -22,68 +21,83 @@ public sealed class CustomerOrders : MonoBehaviour
         ("Bun + Patty + Cheese + Tomato", new[] { IngredientKind.Bun, IngredientKind.CookedPatty, IngredientKind.ChoppedCheese, IngredientKind.SlicedTomato })
     };
 
-    [SerializeField] Font m_Font;
+    [Header("Round Timer")]
+    [SerializeField] float m_RoundDurationMinutes = 3f;
+    [SerializeField] Text m_TimerDisplay;
+    [SerializeField] Image m_TimerFillBar;
+    [SerializeField] GameObject m_EndGamePanel;
+
+    [Header("Wall UI")]
+    [SerializeField] Sprite[] m_RecipeSprites;
+    [SerializeField] Image[] m_OrderSlots;
+    [SerializeField] Text m_ScoreDisplay;
 
     readonly List<(int Recipe, int ExpiresAt)> m_Orders = new List<(int Recipe, int ExpiresAt)>();
-    readonly StringBuilder m_OrderText = new StringBuilder();
-    Canvas m_Canvas;
-    RectTransform m_CanvasRect;
-    Camera m_PlayerCamera;
-    Text m_OrderList;
-    Text m_ScoreDisplay;
+    Image[] m_OrderProgressBars;
     double m_StartedAt;
+    float m_TotalSeconds;
+    float m_RemainingSeconds;
+    bool m_IsRoundOver;
     int m_NextOrderSecond;
     int m_LastDisplayedSecond = -1;
     int m_Score;
     int m_ConsecutiveOrders;
     bool m_OrdersStarted;
+
     int ElapsedSeconds => (int)(Time.timeAsDouble - m_StartedAt);
     int ComboMultiplier => Mathf.Max(1, m_ConsecutiveOrders);
+    int OrderCapacity => m_OrderSlots != null && m_OrderSlots.Length > 0
+        ? m_OrderSlots.Length : MinimumActiveOrders;
+    public int FinalScore => m_Score;
 
-    void Awake()
+    void Start()
     {
-        m_Canvas = GetComponent<Canvas>();
-        m_CanvasRect = (RectTransform)transform;
-        m_OrderList = CreateHudLabel("Order List", TextAnchor.UpperLeft);
-        m_ScoreDisplay = CreateHudLabel("Score Display", TextAnchor.UpperRight);
+        m_TotalSeconds = Mathf.Max(1f, m_RoundDurationMinutes * 60f);
+        m_RemainingSeconds = m_TotalSeconds;
+        CreateOrderProgressBars();
+
+        if (m_EndGamePanel != null)
+            m_EndGamePanel.SetActive(false);
+
         RefreshScore();
-    }
-
-    Text CreateHudLabel(string name, TextAnchor alignment)
-    {
-        var label = new GameObject(name, typeof(RectTransform));
-        label.transform.SetParent(transform, false);
-        var rect = (RectTransform)label.transform;
-        rect.anchorMin = new Vector2(0f, 1f);
-        rect.anchorMax = new Vector2(1f, 1f);
-        rect.pivot = new Vector2(0f, 1f);
-        rect.anchoredPosition = new Vector2(24f, -20f);
-        rect.sizeDelta = new Vector2(-48f, 180f);
-
-        var text = label.AddComponent<Text>();
-        text.font = m_Font != null ? m_Font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        text.fontSize = 26;
-        text.lineSpacing = 1.15f;
-        text.alignment = alignment;
-        text.color = Color.white;
-        text.raycastTarget = false;
-
-        var outline = label.AddComponent<Outline>();
-        outline.effectColor = new Color(0.06f, 0.04f, 0.02f, 0.85f);
-        outline.effectDistance = new Vector2(1.5f, -1.5f);
-        return text;
+        RefreshTimer();
     }
 
     void Update()
     {
-        if (!KitchenSessionController.IsGameplayRunning)
+        if (!KitchenSessionController.IsGameplayRunning || m_IsRoundOver)
             return;
+
         if (!m_OrdersStarted)
         {
             m_OrdersStarted = true;
             m_StartedAt = Time.timeAsDouble;
+            FillOpenOrders(0);
+            m_NextOrderSecond = OrderIntervalSeconds;
+            RefreshOrderList(0);
         }
+
+        m_RemainingSeconds -= Time.deltaTime;
+        if (m_RemainingSeconds <= 0f)
+        {
+            m_RemainingSeconds = 0f;
+            RefreshTimer();
+            EndRound();
+            return;
+        }
+
+        RefreshTimer();
         UpdateOrdersIfNeeded(ElapsedSeconds);
+        RefreshOrderProgress();
+    }
+
+    void EndRound()
+    {
+        m_IsRoundOver = true;
+        m_Orders.Clear();
+        RefreshOrderList(ElapsedSeconds);
+        if (m_EndGamePanel != null)
+            m_EndGamePanel.SetActive(true);
     }
 
     void UpdateOrdersIfNeeded(int elapsedSeconds)
@@ -93,15 +107,12 @@ public sealed class CustomerOrders : MonoBehaviour
 
         m_LastDisplayedSecond = elapsedSeconds;
         bool missedOrder = m_Orders.RemoveAll(order => order.ExpiresAt <= elapsedSeconds) > 0;
-        while (m_NextOrderSecond <= elapsedSeconds)
+        bool refilled = FillOpenOrders(elapsedSeconds);
+        if (refilled || m_NextOrderSecond <= elapsedSeconds)
         {
-            int recipe = Random.Range(0, s_Menu.Length);
-            int expiresAt = m_NextOrderSecond + BaseOrderSeconds * s_Menu[recipe].Ingredients.Length / 2;
-            if (expiresAt > elapsedSeconds)
-                m_Orders.Add((recipe, expiresAt));
-            else
-                missedOrder = true;
-            m_NextOrderSecond += OrderIntervalSeconds;
+            if (!refilled && m_Orders.Count < OrderCapacity)
+                AddOrder(elapsedSeconds);
+            m_NextOrderSecond = elapsedSeconds + OrderIntervalSeconds;
         }
 
         if (missedOrder)
@@ -114,8 +125,9 @@ public sealed class CustomerOrders : MonoBehaviour
 
     internal bool TryServe(List<IngredientKind> ingredients)
     {
-        if (!KitchenSessionController.IsGameplayRunning)
+        if (!KitchenSessionController.IsGameplayRunning || m_IsRoundOver)
             return false;
+
         int elapsedSeconds = ElapsedSeconds;
         UpdateOrdersIfNeeded(elapsedSeconds);
         for (int i = 0; i < m_Orders.Count; i++)
@@ -127,11 +139,31 @@ public sealed class CustomerOrders : MonoBehaviour
             m_Orders.RemoveAt(i);
             m_ConsecutiveOrders = i == 0 ? Mathf.Min(m_ConsecutiveOrders + 1, MaxCombo) : 0;
             m_Score += PointsPerIngredient * ingredients.Count + TipPoints * ComboMultiplier;
+            if (FillOpenOrders(elapsedSeconds))
+                m_NextOrderSecond = elapsedSeconds + OrderIntervalSeconds;
             RefreshScore();
             RefreshOrderList(elapsedSeconds);
             return true;
         }
         return false;
+    }
+
+    bool FillOpenOrders(int elapsedSeconds)
+    {
+        int minimum = Mathf.Min(MinimumActiveOrders, OrderCapacity);
+        if (m_Orders.Count >= minimum)
+            return false;
+
+        while (m_Orders.Count < minimum)
+            AddOrder(elapsedSeconds);
+        return true;
+    }
+
+    void AddOrder(int elapsedSeconds)
+    {
+        int recipe = Random.Range(0, s_Menu.Length);
+        int duration = BaseOrderSeconds * s_Menu[recipe].Ingredients.Length / 2;
+        m_Orders.Add((recipe, elapsedSeconds + duration));
     }
 
     static bool Matches(IngredientKind[] recipe, List<IngredientKind> ingredients)
@@ -146,61 +178,114 @@ public sealed class CustomerOrders : MonoBehaviour
 
     void RefreshScore()
     {
-        m_ScoreDisplay.text = $"Score {m_Score}\nCombo <color=#FFDDA6>×{ComboMultiplier}</color>";
+        if (m_ScoreDisplay != null)
+            m_ScoreDisplay.text = $"Score\n{m_Score}";
+    }
+
+    void RefreshTimer()
+    {
+        if (m_TimerDisplay != null)
+        {
+            int totalSeconds = Mathf.CeilToInt(m_RemainingSeconds);
+            int minutes = totalSeconds / 60;
+            int seconds = totalSeconds % 60;
+            m_TimerDisplay.text = $"{minutes:00}:{seconds:00}";
+        }
+
+        if (m_TimerFillBar != null)
+        {
+            float ratio = Mathf.Clamp01(m_RemainingSeconds / m_TotalSeconds);
+            m_TimerFillBar.fillAmount = ratio;
+
+            if (ratio > 0.5f)
+                m_TimerFillBar.color = new Color(0.22f, 0.69f, 0f);      // Green
+            else if (ratio > 0.25f)
+                m_TimerFillBar.color = new Color(1f, 0.78f, 0f);         // Yellow
+            else
+                m_TimerFillBar.color = new Color(1f, 0.1f, 0.05f);       // Red
+        }
     }
 
     void RefreshOrderList(int elapsedSeconds)
     {
-        m_OrderText.Clear();
-        foreach (var order in m_Orders)
-        {
-            if (m_OrderText.Length > 0)
-                m_OrderText.AppendLine();
-            m_OrderText.Append(s_Menu[order.Recipe].Name).Append("   <color=#FFDDA6>")
-                .Append(order.ExpiresAt - elapsedSeconds).Append("s</color>");
-        }
-        m_OrderList.text = m_OrderText.ToString();
-    }
-
-    void LateUpdate()
-    {
-        m_Canvas.enabled = KitchenSessionController.IsGameplayRunning;
-        if (!m_Canvas.enabled)
+        if (m_OrderSlots == null)
             return;
-        if (m_PlayerCamera == null || !m_PlayerCamera.isActiveAndEnabled)
-            m_PlayerCamera = Camera.main;
 
-        if (m_PlayerCamera != null && m_PlayerCamera.stereoEnabled)
+        for (int i = 0; i < m_OrderSlots.Length; i++)
         {
-            PositionInHeadsetView(m_PlayerCamera);
+            if (m_OrderSlots[i] == null)
+                continue;
+            if (i < m_Orders.Count)
+            {
+                int recipeIndex = m_Orders[i].Recipe;
+                m_OrderSlots[i].gameObject.SetActive(true);
+                if (m_RecipeSprites != null && recipeIndex < m_RecipeSprites.Length)
+                    m_OrderSlots[i].sprite = m_RecipeSprites[recipeIndex];
+            }
+            else
+            {
+                m_OrderSlots[i].gameObject.SetActive(false);
+            }
         }
-        else if (m_Canvas.renderMode != RenderMode.ScreenSpaceOverlay)
+        RefreshOrderProgress();
+    }
+
+    void CreateOrderProgressBars()
+    {
+        if (m_OrderSlots == null)
+            return;
+
+        m_OrderProgressBars = new Image[m_OrderSlots.Length];
+        for (int i = 0; i < m_OrderSlots.Length; i++)
         {
-            m_Canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            m_Canvas.worldCamera = null;
-            m_CanvasRect.localScale = Vector3.one;
-            m_CanvasRect.localRotation = Quaternion.identity;
+            if (m_OrderSlots[i] == null)
+                continue;
+
+            // Normalized anchors keep the bar inside the artwork's white header,
+            // including on the non-uniformly scaled world-space canvas.
+            var track = CreateBarImage("Order Time Track", m_OrderSlots[i].transform,
+                new Vector2(0.21f, 0.91f), new Vector2(0.79f, 0.95f));
+            track.color = new Color(0.85f, 0.85f, 0.85f);
+            m_OrderProgressBars[i] = CreateBarImage("Order Time Remaining", track.transform,
+                Vector2.zero, Vector2.one);
         }
     }
 
-    void PositionInHeadsetView(Camera camera)
+    static Image CreateBarImage(string name, Transform parent, Vector2 min, Vector2 max)
     {
-        if (m_Canvas.renderMode != RenderMode.WorldSpace)
-        {
-            m_Canvas.renderMode = RenderMode.WorldSpace;
-            m_CanvasRect.pivot = new Vector2(0f, 1f);
-        }
-        if (m_Canvas.worldCamera != camera)
-            m_Canvas.worldCamera = camera;
+        var bar = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        bar.layer = parent.gameObject.layer;
+        bar.transform.SetParent(parent, false);
+        var image = bar.GetComponent<Image>();
+        image.raycastTarget = false;
+        var rect = image.rectTransform;
+        rect.anchorMin = min;
+        rect.anchorMax = max;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        return image;
+    }
 
-        float depth = Mathf.Max(1.1f, camera.nearClipPlane + 0.1f);
-        Vector3 top = camera.ViewportToWorldPoint(new Vector3(0f, 1f, depth));
-        Vector3 bottom = camera.ViewportToWorldPoint(new Vector3(0f, 0f, depth));
-        Vector3 left = camera.ViewportToWorldPoint(new Vector3(0.13f, 0.88f, depth));
-        Vector3 right = camera.ViewportToWorldPoint(new Vector3(0.87f, 0.88f, depth));
-        float scale = Vector3.Distance(top, bottom) / ReferenceScreenHeight;
-        m_CanvasRect.localScale = Vector3.one * scale;
-        m_CanvasRect.sizeDelta = new Vector2(Vector3.Distance(left, right) / scale, 200f);
-        m_CanvasRect.SetPositionAndRotation(left, camera.transform.rotation);
+    void RefreshOrderProgress()
+    {
+        if (m_OrderProgressBars == null)
+            return;
+
+        double elapsed = Time.timeAsDouble - m_StartedAt;
+        for (int i = 0; i < m_OrderProgressBars.Length && i < m_Orders.Count; i++)
+        {
+            var bar = m_OrderProgressBars[i];
+            if (bar == null)
+                continue;
+
+            var order = m_Orders[i];
+            float duration = BaseOrderSeconds * s_Menu[order.Recipe].Ingredients.Length / 2f;
+            float remaining = Mathf.Clamp01((float)(order.ExpiresAt - elapsed) / duration);
+            // Resize a solid UI image rather than relying on a sprite's fill mode.
+            bar.rectTransform.anchorMax = new Vector2(remaining, 1f);
+            bar.color = remaining > 0.5f ? new Color(0.22f, 0.69f, 0f)
+                : remaining > 0.25f ? new Color(1f, 0.78f, 0f)
+                : new Color(1f, 0.1f, 0.05f);
+        }
     }
 }
