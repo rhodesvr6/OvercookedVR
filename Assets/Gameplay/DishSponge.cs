@@ -38,13 +38,13 @@ public sealed class DishSponge : MonoBehaviour
     {
         // A short grace period bridges frame ordering and small gaps between scrub strokes.
         if (m_ScrubAudio.isPlaying && (Time.time - m_LastScrubTime > 0.08f ||
-            m_Grab.firstInteractorSelecting is not XRBaseInputInteractor))
+            !KitchenReplication.IsHeld(m_Grab)))
             m_ScrubAudio.Stop();
     }
 
     internal bool CanScrub(BoxCollider plate)
     {
-        if (!isActiveAndEnabled || m_Grab.firstInteractorSelecting is not XRBaseInputInteractor ||
+        if (!isActiveAndEnabled || !KitchenReplication.IsHeld(m_Grab) ||
             m_ScrubContact == null || !m_ScrubContact.enabled)
             return false;
 
@@ -55,7 +55,7 @@ public sealed class DishSponge : MonoBehaviour
 
     internal void PlayScrubFeedback()
     {
-        if (!isActiveAndEnabled || m_Grab.firstInteractorSelecting is not XRBaseInputInteractor)
+        if (!isActiveAndEnabled || !KitchenReplication.IsHeld(m_Grab))
             return;
         m_LastScrubTime = Time.time;
         if (m_ScrubAudio.clip != null && !m_ScrubAudio.isPlaying)

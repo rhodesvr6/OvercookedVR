@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
-using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 [DisallowMultipleComponent]
 [RequireComponent(typeof(BoxCollider))]
@@ -22,7 +21,7 @@ public sealed class WashableDish : MonoBehaviour
     public bool IsDirty => m_IsDirty;
     public bool CanAcceptFood => !IsDirty;
     public float CleaningProgress => IsDirty ? Mathf.Clamp01(m_Distance / m_RequiredDistance) : 1f;
-    internal bool IsHeld => m_Grab != null && m_Grab.firstInteractorSelecting is XRBaseInputInteractor;
+    internal bool IsHeld => KitchenReplication.IsHeld(m_Grab);
     internal bool HasPlatedFood => m_PlacedFood.Count > 0;
 
     Collider[] m_FoodHits = new Collider[16];
@@ -52,6 +51,14 @@ public sealed class WashableDish : MonoBehaviour
         m_IsDirty = dirty;
         if (m_Plate != null && m_AppliedDirty != dirty)
             ApplyDirtyState();
+    }
+
+    internal void ApplyReplicaState(bool dirty, float progress)
+    {
+        SetDirty(dirty);
+        m_Distance = progress * m_RequiredDistance;
+        if (dirty && progress > 0f && isActiveAndEnabled)
+            ShowProgress();
     }
 
     internal void AddPlatedFood(PlatedFood food) => m_PlacedFood.Add(food);
@@ -96,6 +103,8 @@ public sealed class WashableDish : MonoBehaviour
 
     void LateUpdate()
     {
+        if (KitchenReplication.IsReplica)
+            return;
         // Inspector edits update the serialized field directly.
         if (m_IsDirty != m_AppliedDirty)
             ApplyDirtyState();
@@ -143,6 +152,8 @@ public sealed class WashableDish : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (KitchenReplication.IsReplica)
+            return;
         m_FoodHitCount = 0;
         if (!m_Plate.enabled)
             return;

@@ -58,6 +58,8 @@ public sealed class ServingConveyor : MonoBehaviour
 
     void OnTriggerStay(Collider other)
     {
+        if (KitchenReplication.IsReplica)
+            return;
         Rigidbody body = other.attachedRigidbody;
         if (m_TableSurface == null || other.isTrigger || body == null ||
             !body.TryGetComponent(out WashableDish dish) || !dish.isActiveAndEnabled || dish.IsDirty ||

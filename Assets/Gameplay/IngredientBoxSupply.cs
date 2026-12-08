@@ -19,9 +19,11 @@ public sealed class IngredientBoxSupply : MonoBehaviour
     bool m_OriginalGravity;
     bool m_InvalidSetup;
 
-    void Awake()
+    internal GameObject IngredientPrefab => m_IngredientPrefab;
+
+    void Start()
     {
-        if (m_IngredientPrefab == null)
+        if (KitchenReplication.IsReplica || m_IngredientPrefab == null)
             return;
         if (m_SpawnPoint == null || m_Lid == null ||
             !m_IngredientPrefab.TryGetComponent<XRGrabInteractable>(out _) ||
@@ -36,7 +38,7 @@ public sealed class IngredientBoxSupply : MonoBehaviour
 
     void Update()
     {
-        if (m_InvalidSetup || m_IngredientPrefab == null || m_Lid == null || m_SpawnPoint == null)
+        if (KitchenReplication.IsReplica || m_InvalidSetup || m_IngredientPrefab == null || m_Lid == null || m_SpawnPoint == null)
             return;
 
         if (m_Stock == null)
@@ -74,7 +76,7 @@ public sealed class IngredientBoxSupply : MonoBehaviour
     {
         // Instantiate the entire root, unparented, preserving the prefab's size.
         // Its own Awake initializes Whole and selects the matching child model.
-        m_Stock = Instantiate(m_IngredientPrefab, m_SpawnPoint.position, m_SpawnPoint.rotation);
+        m_Stock = KitchenReplication.Spawn(m_IngredientPrefab, m_SpawnPoint.position, m_SpawnPoint.rotation);
         m_Grab = m_Stock.GetComponent<XRGrabInteractable>();
         m_Grab.useDynamicAttach = true;
         m_Grab.forceGravityOnDetach = true;
