@@ -39,6 +39,27 @@ public class BeefPattyPan : MonoBehaviour
 
     float m_FireTimer = 0f;
     bool m_HasIgnited = false;
+    int m_ReplicaEffects;
+
+    internal GameObject FirePrefab => m_FirePrefab;
+    internal int ReplicaEffects
+    {
+        get
+        {
+            if (m_Patty == null || !IsOnHeatSource || m_HasIgnited)
+                return 0;
+            if (m_Patty.State != BeefPattyState.Burned)
+                return 1;
+            return 2 + Mathf.RoundToInt(100f * Mathf.Clamp01(m_FireTimer / Mathf.Max(0.01f, m_BurnDelayAfterBurned)));
+        }
+    }
+
+    internal void ApplyReplicaEffects(int effects)
+    {
+        m_ReplicaEffects = effects;
+        if (m_SmokeEffect != null)
+            m_SmokeEffect.SetSmoke(effects != 0, effects >= 2);
+    }
 
     void Awake()
     {
@@ -65,7 +86,7 @@ public class BeefPattyPan : MonoBehaviour
     // Stay also handles releasing a held ingredient while it is already over the pan.
     void OnTriggerStay(Collider other)
     {
-        if (IsOccupied || m_PattyAnchor == null || m_LoadingZone == null ||
+        if (KitchenReplication.IsReplica || IsOccupied || m_PattyAnchor == null || m_LoadingZone == null ||
             !m_LoadingZone.enabled || !m_LoadingZone.bounds.Intersects(other.bounds))
             return;
 
@@ -86,6 +107,8 @@ public class BeefPattyPan : MonoBehaviour
 
     void Update()
     {
+        if (KitchenReplication.IsReplica)
+            return;
         bool isBurned = m_Patty != null && m_Patty.State == BeefPattyState.Burned;
 
         // Stop heating and smoking once ignited (and after extinguished) until the burnt patty is removed
@@ -126,7 +149,7 @@ public class BeefPattyPan : MonoBehaviour
                 Vector3 pattyPosition = m_PattyAnchor != null ? m_PattyAnchor.position : transform.position;
                 StoveHeatZone burner = FindClosestBurner(pattyPosition);
                 Vector3 firePosition = burner != null ? burner.BurnerPosition : pattyPosition;
-                Instantiate(m_FirePrefab, firePosition, Quaternion.identity);
+                KitchenReplication.Spawn(m_FirePrefab, firePosition, Quaternion.identity);
                 if (burner != null)
                     FireSpreadManager.Instance?.StartSpreading(firePosition, burner.AisleDirection);
             }
@@ -141,6 +164,8 @@ public class BeefPattyPan : MonoBehaviour
     {
         bool frying = m_Patty != null && m_Patty.transform.IsChildOf(transform) &&
             m_Patty.IsReceivingHeat && IsOnHeatSource && !m_HasIgnited;
+        if (KitchenReplication.IsReplica)
+            frying = m_ReplicaEffects != 0;
         if (frying && m_FryingAudio.clip != null)
         {
             if (!m_FryingAudio.isPlaying)
@@ -155,6 +180,8 @@ public class BeefPattyPan : MonoBehaviour
     {
         bool warning = m_Patty != null && m_Patty.transform.IsChildOf(transform) &&
             m_Patty.State == BeefPattyState.Burned && IsOnHeatSource && !m_HasIgnited;
+        if (KitchenReplication.IsReplica)
+            warning = m_ReplicaEffects >= 2;
         if (!warning)
         {
             StopBurnWarning();
@@ -170,7 +197,8 @@ public class BeefPattyPan : MonoBehaviour
         Camera camera = Camera.main;
         m_BurnWarning.SetPositionAndRotation(position, camera != null ? camera.transform.rotation : Quaternion.identity);
 
-        float urgency = Mathf.Clamp01(m_FireTimer / Mathf.Max(0.01f, m_BurnDelayAfterBurned));
+        float urgency = KitchenReplication.IsReplica ? Mathf.Clamp01((m_ReplicaEffects - 2) / 100f)
+            : Mathf.Clamp01(m_FireTimer / Mathf.Max(0.01f, m_BurnDelayAfterBurned));
         float interval = Mathf.Lerp(1f, 0.22f, urgency);
         if (Time.time - m_LastAlarmTime >= interval)
         {

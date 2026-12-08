@@ -16,6 +16,7 @@ public class FireExtinguisher : MonoBehaviour
 
     XRGrabInteractable m_Grab;
     bool m_IsSpraying;
+    internal bool IsSpraying => m_IsSpraying;
 
     void Awake()
     {
@@ -46,10 +47,17 @@ public class FireExtinguisher : MonoBehaviour
         m_Grab.selectExited.RemoveListener(OnDropped);
     }
 
-    void OnStartSpray(ActivateEventArgs args)
+    void OnStartSpray(ActivateEventArgs args) => SetSpraying(true);
+
+    internal void SetSpraying(bool spraying)
     {
-        if (m_IsSpraying)
+        if (spraying == m_IsSpraying)
             return;
+        if (!spraying)
+        {
+            StopSpray();
+            return;
+        }
         m_IsSpraying = true;
         if (m_SprayAudio.clip != null)
             m_SprayAudio.Play();
@@ -78,7 +86,7 @@ public class FireExtinguisher : MonoBehaviour
 
     void Update()
     {
-        if (!m_IsSpraying || m_NozzlePoint == null)
+        if (KitchenReplication.IsReplica || !m_IsSpraying || m_NozzlePoint == null)
             return;
 
         RaycastHit[] hits = Physics.SphereCastAll(
@@ -94,7 +102,7 @@ public class FireExtinguisher : MonoBehaviour
         {
             if (hit.collider.CompareTag("Fire"))
             {
-                hit.collider.gameObject.SetActive(false);
+                KitchenReplication.Extinguish(hit.collider.gameObject);
 
                 if (FireSpreadManager.Instance != null)
                     FireSpreadManager.Instance.StopSpreading();

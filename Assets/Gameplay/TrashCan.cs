@@ -17,7 +17,7 @@ public sealed class TrashCan : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (!m_Zone.enabled)
+        if (KitchenReplication.IsReplica || !m_Zone.enabled)
             return;
 
         if (m_SolidBody != null && m_SolidBody.enabled)

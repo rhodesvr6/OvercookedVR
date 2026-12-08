@@ -22,8 +22,21 @@ public class Choppable : MonoBehaviour
     readonly HashSet<Collider> m_KnifeTriggers = new HashSet<Collider>();
     readonly HashSet<Collider> m_KnifeCollisions = new HashSet<Collider>();
     WorldProgressBar m_ProgressBar;
+    float m_ReplicaProgress = -1f;
 
     public float ChoppingProgress => Mathf.Clamp01((float)currentChops / Mathf.Max(1, chopsRequired));
+    internal float ReplicaProgress => isActiveAndEnabled && m_Boards.Count > 0 && !isChopped ? ChoppingProgress : -1f;
+
+    internal void ApplyReplicaProgress(float progress, bool complete)
+    {
+        if (complete && !isChopped)
+        {
+            CompleteChop();
+            return;
+        }
+        m_ReplicaProgress = progress;
+        RefreshProgressBar();
+    }
 
     public void SetOnBoard(ChoppingBoard board, bool onBoard)
     {
@@ -46,7 +59,9 @@ public class Choppable : MonoBehaviour
 
     void RefreshProgressBar()
     {
-        bool visible = isActiveAndEnabled && m_Boards.Count > 0 && !isChopped;
+        bool replica = KitchenReplication.IsReplica;
+        bool visible = replica ? isActiveAndEnabled && m_ReplicaProgress >= 0f && !isChopped
+            : isActiveAndEnabled && m_Boards.Count > 0 && !isChopped;
         if (visible && m_ProgressBar == null && m_ProgressBarPrefab != null)
         {
             m_ProgressBar = Instantiate(m_ProgressBarPrefab, transform);
@@ -54,7 +69,7 @@ public class Choppable : MonoBehaviour
         }
         if (m_ProgressBar != null)
         {
-            m_ProgressBar.SetProgress(ChoppingProgress);
+            m_ProgressBar.SetProgress(replica ? m_ReplicaProgress : ChoppingProgress);
             m_ProgressBar.gameObject.SetActive(visible);
         }
     }
@@ -78,7 +93,7 @@ public class Choppable : MonoBehaviour
 
     void BeginKnifeContact(Collider other, HashSet<Collider> contacts, HashSet<Collider> otherContacts)
     {
-        if (isChopped || !isActiveAndEnabled)
+        if (KitchenReplication.IsReplica || isChopped || !isActiveAndEnabled)
             return;
 
         var knife = other.GetComponentInParent<ChoppingKnife>();
@@ -107,9 +122,9 @@ public class Choppable : MonoBehaviour
         RefreshProgressBar();
         onChopped.Invoke();
 
-        if (slicedPrefab != null)
+        if (slicedPrefab != null && !KitchenReplication.IsReplica)
         {
-            Instantiate(slicedPrefab, transform.position, transform.rotation);
+            KitchenReplication.Spawn(slicedPrefab, transform.position, transform.rotation);
         }
 
         Destroy(gameObject);

@@ -28,6 +28,7 @@ public class BeefPattyCooking : MonoBehaviour
 
     float m_CookTime, m_BurnTime;
     bool m_ReceivingHeat;
+    bool m_ReplicaOnPan;
     Transform m_Pan;
     Transform m_PreviousParent;
     readonly List<XRGrabInteractable> m_PausedGrabs = new List<XRGrabInteractable>();
@@ -62,7 +63,7 @@ public class BeefPattyCooking : MonoBehaviour
 
     void RefreshProgressBar()
     {
-        bool visible = isActiveAndEnabled && IsAttachedToPan && State == BeefPattyState.Raw;
+        bool visible = isActiveAndEnabled && (IsAttachedToPan || m_ReplicaOnPan) && State == BeefPattyState.Raw;
         if (visible && m_ProgressBar == null && m_ProgressBarPrefab != null)
         {
             m_ProgressBar = Instantiate(m_ProgressBarPrefab, transform);
@@ -77,7 +78,7 @@ public class BeefPattyCooking : MonoBehaviour
 
     void Update()
     {
-        if (!IsReceivingHeat)
+        if (KitchenReplication.IsReplica || !IsReceivingHeat)
             return;
         float remainingTime = Time.deltaTime;
         if (State == BeefPattyState.Raw)
@@ -102,6 +103,14 @@ public class BeefPattyCooking : MonoBehaviour
     {
         if (State == BeefPattyState.Whole && !IsAttachedToPan)
             ChangeState(BeefPattyState.Raw);
+    }
+
+    internal void ApplyReplicaState(BeefPattyState state, float progress, bool onPan)
+    {
+        m_ReplicaOnPan = onPan;
+        m_CookTime = progress * m_CookDuration;
+        ChangeState(state);
+        RefreshProgressBar();
     }
 
     /// <summary>Call after releasing from the hand. The anchor defines the patty pose.</summary>
