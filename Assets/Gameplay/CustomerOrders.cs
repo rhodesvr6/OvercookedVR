@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,7 +8,6 @@ public sealed class CustomerOrders : MonoBehaviour
 {
     const int OrderIntervalSeconds = 40;
     const int BaseOrderSeconds = 50;
-    const int ReferenceScreenHeight = 900;
     const int PointsPerIngredient = 20;
     const int TipPoints = 10;
     const int MaxCombo = 4;
@@ -22,60 +20,69 @@ public sealed class CustomerOrders : MonoBehaviour
         ("Bun + Patty + Cheese + Tomato", new[] { IngredientKind.Bun, IngredientKind.CookedPatty, IngredientKind.ChoppedCheese, IngredientKind.SlicedTomato })
     };
 
-    [SerializeField] Font m_Font;
+    [Header("Round Timer")]
+    [SerializeField] float m_RoundDurationMinutes = 3f;
+    [SerializeField] Text m_TimerDisplay;
+    [SerializeField] Image m_TimerFillBar;
+    [SerializeField] GameObject m_EndGamePanel;
+
+    [Header("Wall UI")]
+    [SerializeField] Sprite[] m_RecipeSprites;
+    [SerializeField] Image[] m_OrderSlots;
+    [SerializeField] Text m_ScoreDisplay;
 
     readonly List<(int Recipe, int ExpiresAt)> m_Orders = new List<(int Recipe, int ExpiresAt)>();
-    readonly StringBuilder m_OrderText = new StringBuilder();
-    Canvas m_Canvas;
-    RectTransform m_CanvasRect;
-    Camera m_PlayerCamera;
-    Text m_OrderList;
-    Text m_ScoreDisplay;
     double m_StartedAt;
+    float m_TotalSeconds;
+    float m_RemainingSeconds;
+    bool m_IsRoundOver;
     int m_NextOrderSecond;
     int m_LastDisplayedSecond = -1;
     int m_Score;
     int m_ConsecutiveOrders;
+
     int ElapsedSeconds => (int)(Time.timeAsDouble - m_StartedAt);
     int ComboMultiplier => Mathf.Max(1, m_ConsecutiveOrders);
+    public int FinalScore => m_Score;
 
-    void Awake()
+    void Start()
     {
-        m_Canvas = GetComponent<Canvas>();
-        m_CanvasRect = (RectTransform)transform;
-        m_OrderList = CreateHudLabel("Order List", TextAnchor.UpperLeft);
-        m_ScoreDisplay = CreateHudLabel("Score Display", TextAnchor.UpperRight);
+        m_StartedAt = Time.timeAsDouble;
+        m_TotalSeconds = Mathf.Max(1f, m_RoundDurationMinutes * 60f);
+        m_RemainingSeconds = m_TotalSeconds;
+
+        if (m_EndGamePanel != null)
+            m_EndGamePanel.SetActive(false);
+
         RefreshScore();
+        RefreshTimer();
+        RefreshOrderList(0);
     }
 
-    Text CreateHudLabel(string name, TextAnchor alignment)
+    void Update()
     {
-        var label = new GameObject(name, typeof(RectTransform));
-        label.transform.SetParent(transform, false);
-        var rect = (RectTransform)label.transform;
-        rect.anchorMin = new Vector2(0f, 1f);
-        rect.anchorMax = new Vector2(1f, 1f);
-        rect.pivot = new Vector2(0f, 1f);
-        rect.anchoredPosition = new Vector2(24f, -20f);
-        rect.sizeDelta = new Vector2(-48f, 180f);
+        if (m_IsRoundOver)
+            return;
 
-        var text = label.AddComponent<Text>();
-        text.font = m_Font != null ? m_Font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        text.fontSize = 26;
-        text.lineSpacing = 1.15f;
-        text.alignment = alignment;
-        text.color = Color.white;
-        text.raycastTarget = false;
+        m_RemainingSeconds -= Time.deltaTime;
+        if (m_RemainingSeconds <= 0f)
+        {
+            m_RemainingSeconds = 0f;
+            RefreshTimer();
+            EndRound();
+            return;
+        }
 
-        var outline = label.AddComponent<Outline>();
-        outline.effectColor = new Color(0.06f, 0.04f, 0.02f, 0.85f);
-        outline.effectDistance = new Vector2(1.5f, -1.5f);
-        return text;
+        RefreshTimer();
+        UpdateOrdersIfNeeded(ElapsedSeconds);
     }
 
-    void Start() => m_StartedAt = Time.timeAsDouble;
-
-    void Update() => UpdateOrdersIfNeeded(ElapsedSeconds);
+    void EndRound()
+    {
+        m_IsRoundOver = true;
+        if (m_EndGamePanel != null)
+            m_EndGamePanel.SetActive(true);
+    }
 
     void UpdateOrdersIfNeeded(int elapsedSeconds)
     {
@@ -105,6 +112,9 @@ public sealed class CustomerOrders : MonoBehaviour
 
     internal bool TryServe(List<IngredientKind> ingredients)
     {
+        if (m_IsRoundOver)
+            return false;
+
         int elapsedSeconds = ElapsedSeconds;
         UpdateOrdersIfNeeded(elapsedSeconds);
         for (int i = 0; i < m_Orders.Count; i++)
@@ -135,58 +145,52 @@ public sealed class CustomerOrders : MonoBehaviour
 
     void RefreshScore()
     {
-        m_ScoreDisplay.text = $"Score {m_Score}\nCombo <color=#FFDDA6>×{ComboMultiplier}</color>";
+        if (m_ScoreDisplay != null)
+            m_ScoreDisplay.text = $"Score: {m_Score}  |  Combo: x{ComboMultiplier}";
+    }
+
+    void RefreshTimer()
+    {
+        if (m_TimerDisplay != null)
+        {
+            int totalSeconds = Mathf.CeilToInt(m_RemainingSeconds);
+            int minutes = totalSeconds / 60;
+            int seconds = totalSeconds % 60;
+            m_TimerDisplay.text = $"{minutes:00}:{seconds:00}";
+        }
+
+        if (m_TimerFillBar != null)
+        {
+            float ratio = Mathf.Clamp01(m_RemainingSeconds / m_TotalSeconds);
+            m_TimerFillBar.fillAmount = ratio;
+
+            if (ratio > 0.5f)
+                m_TimerFillBar.color = new Color(0.22f, 0.69f, 0f);      // Green
+            else if (ratio > 0.25f)
+                m_TimerFillBar.color = new Color(1f, 0.78f, 0f);         // Yellow
+            else
+                m_TimerFillBar.color = new Color(1f, 0.1f, 0.05f);       // Red
+        }
     }
 
     void RefreshOrderList(int elapsedSeconds)
     {
-        m_OrderText.Clear();
-        foreach (var order in m_Orders)
-        {
-            if (m_OrderText.Length > 0)
-                m_OrderText.AppendLine();
-            m_OrderText.Append(s_Menu[order.Recipe].Name).Append("   <color=#FFDDA6>")
-                .Append(order.ExpiresAt - elapsedSeconds).Append("s</color>");
-        }
-        m_OrderList.text = m_OrderText.ToString();
-    }
+        if (m_OrderSlots == null)
+            return;
 
-    void LateUpdate()
-    {
-        if (m_PlayerCamera == null || !m_PlayerCamera.isActiveAndEnabled)
-            m_PlayerCamera = Camera.main;
-
-        if (m_PlayerCamera != null && m_PlayerCamera.stereoEnabled)
+        for (int i = 0; i < m_OrderSlots.Length; i++)
         {
-            PositionInHeadsetView(m_PlayerCamera);
+            if (i < m_Orders.Count)
+            {
+                int recipeIndex = m_Orders[i].Recipe;
+                m_OrderSlots[i].gameObject.SetActive(true);
+                if (m_RecipeSprites != null && recipeIndex < m_RecipeSprites.Length)
+                    m_OrderSlots[i].sprite = m_RecipeSprites[recipeIndex];
+            }
+            else
+            {
+                m_OrderSlots[i].gameObject.SetActive(false);
+            }
         }
-        else if (m_Canvas.renderMode != RenderMode.ScreenSpaceOverlay)
-        {
-            m_Canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            m_Canvas.worldCamera = null;
-            m_CanvasRect.localScale = Vector3.one;
-            m_CanvasRect.localRotation = Quaternion.identity;
-        }
-    }
-
-    void PositionInHeadsetView(Camera camera)
-    {
-        if (m_Canvas.renderMode != RenderMode.WorldSpace)
-        {
-            m_Canvas.renderMode = RenderMode.WorldSpace;
-            m_CanvasRect.pivot = new Vector2(0f, 1f);
-        }
-        if (m_Canvas.worldCamera != camera)
-            m_Canvas.worldCamera = camera;
-
-        float depth = Mathf.Max(1.1f, camera.nearClipPlane + 0.1f);
-        Vector3 top = camera.ViewportToWorldPoint(new Vector3(0f, 1f, depth));
-        Vector3 bottom = camera.ViewportToWorldPoint(new Vector3(0f, 0f, depth));
-        Vector3 left = camera.ViewportToWorldPoint(new Vector3(0.13f, 0.88f, depth));
-        Vector3 right = camera.ViewportToWorldPoint(new Vector3(0.87f, 0.88f, depth));
-        float scale = Vector3.Distance(top, bottom) / ReferenceScreenHeight;
-        m_CanvasRect.localScale = Vector3.one * scale;
-        m_CanvasRect.sizeDelta = new Vector2(Vector3.Distance(left, right) / scale, 200f);
-        m_CanvasRect.SetPositionAndRotation(left, camera.transform.rotation);
     }
 }
