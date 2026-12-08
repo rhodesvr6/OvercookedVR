@@ -83,15 +83,16 @@ public class Choppable : MonoBehaviour
 
         var knife = other.GetComponentInParent<ChoppingKnife>();
         if (knife != null && contacts.Add(other) && !otherContacts.Contains(other) && knife.CanChop(minSwingSpeed))
-            RegisterChopHit();
+            RegisterChopHit(knife);
     }
 
-    void RegisterChopHit()
+    void RegisterChopHit(ChoppingKnife knife)
     {
         if (isChopped || Time.time < nextChopTime) return;
 
         nextChopTime = Time.time + chopCooldown;
         currentChops++;
+        knife.PlayChopFeedback();
         RefreshProgressBar();
 
         if (currentChops >= chopsRequired)

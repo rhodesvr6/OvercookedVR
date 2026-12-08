@@ -111,7 +111,10 @@ public sealed class WashableDish : MonoBehaviour
                 Vector3 relativeDelta = Vector3.Scale(position - m_PreviousPosition, transform.lossyScale);
                 float distance = relativeDelta.magnitude;
                 if (distance > m_JitterThreshold)
+                {
                     m_Distance += distance;
+                    sponge.PlayScrubFeedback();
+                }
             }
             m_PreviousPosition = position;
         }

@@ -250,6 +250,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 309ec1d782af3da4ba1a74b330334c6e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DishSponge
+  m_ScrubVolume: 0.7
+  m_ScrubClip: {fileID: 8300000, guid: bbc483fbceb74a979ce71b1593d18fb1, type: 3}
   m_ScrubContact: {fileID: 2877846659149286282}
 --- !u!1 &5623408875318357383
 GameObject:
