@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,6 +13,7 @@ public sealed class CustomerOrders : MonoBehaviour
     const int BaseTipPoints = 8;
     const int FailedOrderPenalty = 10;
     const int MaxCombo = 4;
+    const int MaxActiveOrders = 6;
     const float MissedFlashDuration = 2f;
 
     static readonly Color s_EmptyBarColor = new Color(0.23f, 0.23f, 0.23f);   // Dark Gray
@@ -36,6 +38,7 @@ public sealed class CustomerOrders : MonoBehaviour
     [SerializeField] float m_RoundDurationMinutes = 3f;
     [SerializeField] Text m_TimerDisplay;
     [SerializeField] Image m_TimerFillBar;
+    [SerializeField] GameObject m_TimesUpUI;
     [SerializeField] GameObject m_EndGamePanel;
 
     [Header("Score & Tip UI")]
@@ -75,9 +78,13 @@ public sealed class CustomerOrders : MonoBehaviour
 
     void Start()
     {
+        Time.timeScale = 1f;
         m_StartedAt = Time.timeAsDouble;
         m_TotalSeconds = Mathf.Max(1f, m_RoundDurationMinutes * 60f);
         m_RemainingSeconds = m_TotalSeconds;
+
+        if (m_TimesUpUI != null)
+            m_TimesUpUI.SetActive(false);
 
         if (m_EndGamePanel != null)
             m_EndGamePanel.SetActive(false);
@@ -117,6 +124,20 @@ public sealed class CustomerOrders : MonoBehaviour
     void EndRound()
     {
         m_IsRoundOver = true;
+        Time.timeScale = 0f;
+        StartCoroutine(ShowEndSequence());
+    }
+
+    IEnumerator ShowEndSequence()
+    {
+        if (m_TimesUpUI != null)
+            m_TimesUpUI.SetActive(true);
+
+        yield return new WaitForSecondsRealtime(2f);
+
+        if (m_TimesUpUI != null)
+            m_TimesUpUI.SetActive(false);
+
         if (m_EndGamePanel != null)
             m_EndGamePanel.SetActive(true);
     }
@@ -131,13 +152,16 @@ public sealed class CustomerOrders : MonoBehaviour
 
         while (m_NextOrderSecond <= elapsedSeconds)
         {
-            int recipe = Random.Range(0, s_Menu.Length);
-            float duration = BaseOrderSeconds * s_Menu[recipe].Ingredients.Length / 2f;
-            float expiresAt = m_NextOrderSecond + duration;
-            if (expiresAt > elapsedSeconds)
-                m_Orders.Add((recipe, m_NextOrderSecond, expiresAt));
-            else
-                expiredCount++;
+            if (m_Orders.Count < MaxActiveOrders)
+            {
+                int recipe = Random.Range(0, s_Menu.Length);
+                float duration = BaseOrderSeconds * s_Menu[recipe].Ingredients.Length / 2f;
+                float expiresAt = m_NextOrderSecond + duration;
+                if (expiresAt > elapsedSeconds)
+                    m_Orders.Add((recipe, m_NextOrderSecond, expiresAt));
+                else
+                    expiredCount++;
+            }
             m_NextOrderSecond += OrderIntervalSeconds;
         }
 
