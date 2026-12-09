@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 public sealed class EndGameReceipt : MonoBehaviour
 {
@@ -10,6 +11,7 @@ public sealed class EndGameReceipt : MonoBehaviour
     [SerializeField] Text m_TipsText;
     [SerializeField] Text m_FailedText;
     [SerializeField] Text m_TotalText;
+    [SerializeField] NearFarInteractor[] m_Interactors;
 
     [Header("Stars")]
     [SerializeField] Image[] m_StarImages;
@@ -19,6 +21,15 @@ public sealed class EndGameReceipt : MonoBehaviour
 
     void OnEnable()
     {
+        if (m_Interactors != null)
+        {
+            foreach (var interactor in m_Interactors)
+            {
+                if (interactor != null)
+                    interactor.enableFarCasting = true;
+            }
+        }
+
         if (m_CustomerOrders == null)
             return;
 

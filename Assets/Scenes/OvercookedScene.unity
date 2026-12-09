@@ -601,6 +601,9 @@ MonoBehaviour:
   m_TipsText: {fileID: 1829261980}
   m_FailedText: {fileID: 826838308}
   m_TotalText: {fileID: 1563839230}
+  m_Interactors:
+  - {fileID: 410203576}
+  - {fileID: 113996739}
   m_StarImages:
   - {fileID: 2086208095}
   - {fileID: 187360969}
@@ -1716,6 +1719,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6552821547069922460, guid: c42ab08ce17309d47867bc6c6e511525, type: 3}
   m_PrefabInstance: {fileID: 925075351}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &410203576 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8877177980677234388, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+  m_PrefabInstance: {fileID: 441087506}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25a07ef133a37d140a87cdf1f1c75fdf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &417830504
 GameObject:
   m_ObjectHideFlags: 0
@@ -11893,6 +11907,7 @@ GameObject:
   - component: {fileID: 1657132823}
   - component: {fileID: 1657132822}
   - component: {fileID: 1657132821}
+  - component: {fileID: 1657132824}
   m_Layer: 0
   m_Name: PlayerHUDCanvas
   m_TagString: Untagged
@@ -11928,7 +11943,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1657132819}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
   m_Name: 
@@ -11984,6 +11999,25 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 0
   m_TargetDisplay: 0
+--- !u!114 &1657132824
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1657132819}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7951c64acb0fa62458bf30a60089fe2d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster
+  m_IgnoreReversedGraphics: 0
+  m_CheckFor2DOcclusion: 0
+  m_CheckFor3DOcclusion: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RaycastTriggerInteraction: 1
 --- !u!1 &1659167638
 GameObject:
   m_ObjectHideFlags: 0

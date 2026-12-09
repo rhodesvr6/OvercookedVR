@@ -124,7 +124,7 @@ public sealed class CustomerOrders : MonoBehaviour
     void EndRound()
     {
         m_IsRoundOver = true;
-        Time.timeScale = 0f;
+        //Time.timeScale = 0f;
         StartCoroutine(ShowEndSequence());
     }
 
