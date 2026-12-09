@@ -20,6 +20,8 @@ internal sealed class KitchenReplication : MonoBehaviour
     const ulong Nobody = ulong.MaxValue;
     const float SendInterval = 1f / 20f;
     const int ItemsPerMessage = 14;
+    const float MaxRemoteLinearSpeed = 20f;
+    const float MaxRemoteAngularSpeed = 50f;
     readonly Dictionary<int, Item> m_Items = new Dictionary<int, Item>();
     readonly Dictionary<GameObject, int> m_PrefabIds = new Dictionary<GameObject, int>();
     readonly List<GameObject> m_Prefabs = new List<GameObject>();
@@ -28,6 +30,8 @@ internal sealed class KitchenReplication : MonoBehaviour
     readonly List<KitchenItemState> m_Changes = new List<KitchenItemState>();
     readonly List<KitchenItemState> m_Baseline = new List<KitchenItemState>();
     readonly List<int> m_Removed = new List<int>();
+    readonly Dictionary<Item, (Vector3 Linear, Vector3 Angular)> m_PendingReleases =
+        new Dictionary<Item, (Vector3, Vector3)>();
     NetworkManager m_Network;
     CustomerOrders m_Orders;
     float m_NextSend;
@@ -141,15 +145,22 @@ internal sealed class KitchenReplication : MonoBehaviour
         var item = new Item(id, source, obj);
         m_Items.Add(id, item);
         if (!IsReplica)
+        {
+            if (item.Grab != null)
+                item.Grab.selectEntered.AddListener(_ => CancelPendingRelease(item));
             return;
+        }
 
         if (item.Body != null)
             item.Body.isKinematic = true;
         if (item.Grab != null)
         {
+            item.ThrowOnDetach = item.Grab.throwOnDetach;
+            // Replicas remain kinematic. Only the host applies release velocity.
+            item.Grab.throwOnDetach = false;
             item.Grab.enabled = false;
             item.Grab.selectEntered.AddListener(_ => BeginLocalGrab(item));
-            item.Grab.selectExited.AddListener(_ => FinishLocalGrab(item));
+            item.Grab.selectExited.AddListener(args => FinishLocalGrab(item, args.isCanceled));
             item.Grab.activated.AddListener(_ => Send(item, KitchenInputKind.Activate));
             item.Grab.deactivated.AddListener(_ => Send(item, KitchenInputKind.Deactivate));
         }
@@ -159,25 +170,47 @@ internal sealed class KitchenReplication : MonoBehaviour
 
     void BeginLocalGrab(Item item)
     {
+        if (item.LocalGrab)
+            return;
+
         item.LocalGrab = true;
+        if (item.ThrowOnDetach)
+        {
+            item.ThrowMotion ??= new KitchenThrowMotion();
+            item.ThrowMotion.Reset();
+        }
         Send(item, KitchenInputKind.Grab);
     }
 
-    void FinishLocalGrab(Item item)
+    void FinishLocalGrab(Item item, bool canceled)
     {
-        if (item.LocalGrab)
-            Send(item, KitchenInputKind.Release);
+        if (!item.LocalGrab || item.Grab.isSelected)
+            return;
+
         item.LocalGrab = false;
+        if (item.Object == null)
+            return;
+        if (canceled || item.ThrowMotion == null)
+        {
+            Send(item, KitchenInputKind.Release);
+            return;
+        }
+
+        double now = Time.timeAsDouble;
+        item.ThrowMotion.Sample(item.Object.transform, now);
+        var velocity = item.ThrowMotion.GetRelease(item.Grab, now);
+        Send(item, KitchenInputKind.Release, velocity.Linear, velocity.Angular);
     }
 
-    void Send(Item item, KitchenInputKind type)
+    void Send(Item item, KitchenInputKind type, Vector3 linearVelocity = default, Vector3 angularVelocity = default)
     {
         var player = LocalPlayer;
         if (player != null && player.IsSpawned && item.Object != null)
             player.KitchenInputServerRpc(new KitchenInput
             {
                 Id = item.Id, Kind = type, Position = item.Object.transform.position,
-                Rotation = item.Object.transform.rotation
+                Rotation = item.Object.transform.rotation,
+                ReleaseVelocity = linearVelocity, ReleaseAngularVelocity = angularVelocity
             });
     }
 
@@ -199,14 +232,14 @@ internal sealed class KitchenReplication : MonoBehaviour
         m_Receivers.Remove(client);
         foreach (var item in m_Items.Values)
             if (item.RemoteHolder == client)
-                Release(item, false);
+                Release(item);
     }
 
     internal void ApplyInput(ulong client, KitchenInput input)
     {
         if ((!m_Receivers.Contains(client) && !m_NewReceivers.Contains(client)) ||
             !m_Items.TryGetValue(input.Id, out var item) || item.Object == null ||
-            !item.Object.activeInHierarchy || !input.IsFinite)
+            !item.Object.activeInHierarchy || (!input.IsFinite && input.Kind != KitchenInputKind.Release))
             return;
 
         if (input.Kind == KitchenInputKind.ToggleLid)
@@ -233,10 +266,13 @@ internal sealed class KitchenReplication : MonoBehaviour
         switch (input.Kind)
         {
             case KitchenInputKind.Move:
-            case KitchenInputKind.Release:
                 MoveHeldItem(item, input.Position, input.Rotation);
-                if (input.Kind == KitchenInputKind.Release)
-                    Release(item, true);
+                break;
+            case KitchenInputKind.Release:
+                if (input.IsFinite && IsSelectedByRemote(item) && MoveHeldItem(item, input.Position, input.Rotation))
+                    Release(item, input.ReleaseVelocity, input.ReleaseAngularVelocity);
+                else
+                    Release(item);
                 break;
             case KitchenInputKind.Activate:
             case KitchenInputKind.Deactivate:
@@ -248,6 +284,7 @@ internal sealed class KitchenReplication : MonoBehaviour
 
     void StartRemoteGrab(Item item, ulong client)
     {
+        CancelPendingRelease(item);
         if (item.Interactor == null)
         {
             var remote = new GameObject($"Remote grab {item.Id}");
@@ -268,12 +305,10 @@ internal sealed class KitchenReplication : MonoBehaviour
         item.Grab.trackScale = false;
         item.Grab.throwOnDetach = false;
         item.RemoteHolder = client;
-        item.LastMotion = Time.unscaledTime;
-        item.Velocity = Vector3.zero;
         item.Interactor.StartManualInteraction((IXRSelectInteractable)item.Grab);
         if (!IsSelectedByRemote(item))
         {
-            Release(item, false);
+            Release(item);
             RejectGrab(item, client);
         }
     }
@@ -281,19 +316,13 @@ internal sealed class KitchenReplication : MonoBehaviour
     static bool IsSelectedByRemote(Item item) => item.Grab != null && item.Interactor != null &&
         ReferenceEquals(item.Grab.firstInteractorSelecting, item.Interactor);
 
-    static void MoveHeldItem(Item item, Vector3 position, Quaternion rotation)
+    static bool MoveHeldItem(Item item, Vector3 position, Quaternion rotation)
     {
         var target = item.Object.transform;
         Vector3 delta = position - target.position;
         if (delta.sqrMagnitude > 25f)
-            return;
+            return false;
 
-        float now = Time.unscaledTime;
-        if (delta.sqrMagnitude > 0.000001f || now - item.LastMotion > 0.1f)
-        {
-            item.Velocity = Vector3.ClampMagnitude(delta / Mathf.Max(SendInterval, now - item.LastMotion), 10f);
-            item.LastMotion = now;
-        }
         item.Interactor.transform.SetPositionAndRotation(position, rotation);
         target.SetPositionAndRotation(position, rotation);
         if (item.Body != null)
@@ -301,9 +330,10 @@ internal sealed class KitchenReplication : MonoBehaviour
             item.Body.position = position;
             item.Body.rotation = rotation;
         }
+        return true;
     }
 
-    void Release(Item item, bool throwItem)
+    void Release(Item item, Vector3 linearVelocity = default, Vector3 angularVelocity = default)
     {
         item.RemoteHolder = Nobody;
         if (item.Interactor != null && item.Interactor.isPerformingManualInteraction)
@@ -313,14 +343,45 @@ internal sealed class KitchenReplication : MonoBehaviour
             item.Grab.trackPosition = item.TrackPosition;
             item.Grab.trackRotation = item.TrackRotation;
             item.Grab.trackScale = item.TrackScale;
-            item.Grab.throwOnDetach = item.ThrowOnDetach;
+            // XRI runs Detach in LateUpdate. Keep its proxy throw suppressed until then.
+            m_PendingReleases[item] = (linearVelocity, angularVelocity);
         }
         if (item.Extinguisher != null)
             item.Extinguisher.SetSpraying(false);
-        if (throwItem && item.ThrowOnDetach && item.Body != null && !item.Body.isKinematic &&
-            Time.unscaledTime - item.LastMotion < 0.15f)
-            item.Body.linearVelocity = item.Velocity;
     }
+
+    void CancelPendingRelease(Item item)
+    {
+        if (m_PendingReleases.Remove(item))
+            item.Grab.throwOnDetach = item.ThrowOnDetach;
+    }
+
+    void FinishPendingReleases()
+    {
+        foreach (var entry in m_PendingReleases)
+        {
+            var item = entry.Key;
+            if (item.Grab == null)
+                continue;
+
+            var grab = item.Grab;
+            grab.throwOnDetach = item.ThrowOnDetach;
+            if (!item.ThrowOnDetach || grab.isSelected || item.Body == null || item.Body.isKinematic ||
+                !item.Object.activeInHierarchy)
+                continue;
+
+            float linearLimit = grab.limitLinearVelocity
+                ? Mathf.Min(MaxRemoteLinearSpeed, grab.maxLinearVelocityDelta) : MaxRemoteLinearSpeed;
+            float angularLimit = grab.limitAngularVelocity
+                ? Mathf.Min(MaxRemoteAngularSpeed, grab.maxAngularVelocityDelta) : MaxRemoteAngularSpeed;
+            item.Body.linearVelocity = ClampVelocity(entry.Value.Linear, linearLimit);
+            item.Body.angularVelocity = ClampVelocity(entry.Value.Angular, angularLimit);
+        }
+        m_PendingReleases.Clear();
+    }
+
+    static Vector3 ClampVelocity(Vector3 velocity, float limit) =>
+        float.IsFinite(velocity.sqrMagnitude) ? Vector3.ClampMagnitude(velocity, limit) : Vector3.zero;
 
     void RejectGrab(Item item, ulong client)
     {
@@ -331,11 +392,16 @@ internal sealed class KitchenReplication : MonoBehaviour
 
     void LateUpdate()
     {
+        if (!IsReplica)
+            FinishPendingReleases();
+
         var player = LocalPlayer;
-        if (player == null || !player.IsSpawned || Time.unscaledTime < m_NextSend)
+        if (player == null || !player.IsSpawned)
             return;
 
-        m_NextSend = Time.unscaledTime + SendInterval;
+        bool send = Time.unscaledTime >= m_NextSend;
+        if (send)
+            m_NextSend = Time.unscaledTime + SendInterval;
         if (IsReplica)
         {
             if (!m_HasBaseline && m_Network.IsConnectedClient && Time.unscaledTime >= m_NextBaselineRequest)
@@ -344,12 +410,18 @@ internal sealed class KitchenReplication : MonoBehaviour
                 m_NextBaselineRequest = Time.unscaledTime + 1f;
             }
             foreach (var item in m_Items.Values)
-                if (item.LocalGrab)
+            {
+                if (!item.LocalGrab || item.Object == null)
+                    continue;
+                item.ThrowMotion?.Sample(item.Object.transform, Time.timeAsDouble);
+                if (send)
                     Send(item, KitchenInputKind.Move);
+            }
             return;
         }
 
-        Publish(player);
+        if (send)
+            Publish(player);
     }
 
     void Publish(NetworkKitchenPlayer player)
@@ -362,7 +434,7 @@ internal sealed class KitchenReplication : MonoBehaviour
             if (item.RemoteHolder != Nobody && !IsSelectedByRemote(item))
             {
                 ulong previous = item.RemoteHolder;
-                Release(item, false);
+                Release(item);
                 RejectGrab(item, previous);
             }
             KitchenItemState state = item.Capture(m_Network.LocalClientId);
@@ -493,8 +565,7 @@ internal sealed class KitchenReplication : MonoBehaviour
         internal ulong RemoteHolder = Nobody;
         internal KitchenRemoteInteractor Interactor;
         internal bool TrackPosition, TrackRotation, TrackScale, ThrowOnDetach, LocalGrab, HasState;
-        internal Vector3 Velocity;
-        internal float LastMotion;
+        internal KitchenThrowMotion ThrowMotion;
         internal KitchenItemState State;
 
         internal Item(int id, int source, GameObject obj)
@@ -528,6 +599,8 @@ internal sealed class KitchenReplication : MonoBehaviour
             var target = Object.transform;
             state.Position = target.position;
             state.Rotation = target.rotation;
+            if (Source >= 0)
+                state.WorldScale = target.lossyScale;
             if (Object.activeSelf) state.Flags |= KitchenItemFlags.Active;
             if (Grab != null && Grab.enabled) state.Flags |= KitchenItemFlags.Grabbable;
             if (Grab != null && Grab.isSelected) state.Holder = RemoteHolder == Nobody ? host : RemoteHolder;
@@ -560,6 +633,8 @@ internal sealed class KitchenReplication : MonoBehaviour
             if (!LocalGrab)
             {
                 Object.transform.SetPositionAndRotation(state.Position, state.Rotation);
+                if (Source >= 0)
+                    Object.transform.localScale = state.WorldScale;
                 if (Body != null)
                 {
                     Body.isKinematic = true;

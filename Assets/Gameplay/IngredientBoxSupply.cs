@@ -7,6 +7,8 @@ public sealed class IngredientBoxSupply : MonoBehaviour
     [Tooltip("Assign the complete ingredient container prefab, including its state script and root grab components.")]
     [SerializeField] GameObject m_IngredientPrefab;
     [SerializeField] Transform m_SpawnPoint;
+    [Tooltip("The transform whose world scale also applies to loose ingredients placed in the scene.")]
+    [SerializeField] Transform m_IngredientScaleReference;
     [SerializeField] IngredientBoxLid m_Lid;
     [Tooltip("Distance in metres the taken ingredient must move before another is supplied.")]
     [Min(0.05f)] [SerializeField] float m_RefillDistance = 0.4f;
@@ -74,9 +76,11 @@ public sealed class IngredientBoxSupply : MonoBehaviour
 
     void StockIngredient()
     {
-        // Instantiate the entire root, unparented, preserving the prefab's size.
-        // Its own Awake initializes Whole and selects the matching child model.
+        // Keep loose ingredients independent of the box and match the room's placed prefabs.
         m_Stock = KitchenReplication.Spawn(m_IngredientPrefab, m_SpawnPoint.position, m_SpawnPoint.rotation);
+        if (m_IngredientScaleReference != null)
+            m_Stock.transform.localScale = Vector3.Scale(m_IngredientPrefab.transform.localScale,
+                m_IngredientScaleReference.lossyScale);
         m_Grab = m_Stock.GetComponent<XRGrabInteractable>();
         m_Grab.useDynamicAttach = true;
         m_Grab.forceGravityOnDetach = true;

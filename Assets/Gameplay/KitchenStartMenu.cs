@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.XR;
 using UnityEngine.UI;
 using UnityEngine.XR;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -22,6 +23,9 @@ public sealed class KitchenStartMenu : MonoBehaviour
     bool m_Visible = true;
     bool m_WorldSpace;
     bool m_LastMenuButton;
+    Camera m_PlacedCamera;
+    Camera m_PlacementCamera;
+    int m_FirstTrackedFrame = -1;
     KitchenSessionController.PlayMode m_PreviousMode;
     readonly List<XRBaseInteractable> m_PausedInteractions = new List<XRBaseInteractable>();
 
@@ -47,11 +51,9 @@ public sealed class KitchenStartMenu : MonoBehaviour
         if (m_WorldSpace)
         {
             m_Canvas.renderMode = RenderMode.WorldSpace;
-            m_Canvas.worldCamera = Camera.main;
             var rect = (RectTransform)m_Canvas.transform;
             rect.sizeDelta = new Vector2(560, 810);
             rect.localScale = Vector3.one * 0.0015f;
-            PlaceInFrontOfPlayer();
         }
         else
         {
@@ -61,18 +63,72 @@ public sealed class KitchenStartMenu : MonoBehaviour
             scaler.referenceResolution = new Vector2(1280, 900);
             scaler.matchWidthOrHeight = 1f;
         }
+        ResetPlacement();
     }
 
-    void PlaceInFrontOfPlayer()
+    void ResetPlacement()
     {
-        var camera = Camera.main;
-        if (camera == null)
+        m_PlacedCamera = null;
+        m_PlacementCamera = null;
+        m_FirstTrackedFrame = -1;
+        m_Canvas.worldCamera = null;
+        UpdateCanvasVisibility();
+    }
+
+    void UpdateCanvasVisibility() =>
+        m_Canvas.gameObject.SetActive(m_Visible && (!m_WorldSpace || m_PlacedCamera != null));
+
+    void LateUpdate()
+    {
+        if (!m_Visible || !m_WorldSpace || m_Canvas == null)
             return;
-        Vector3 forward = Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up).normalized;
-        if (forward.sqrMagnitude < 0.01f)
-            forward = Vector3.forward;
-        m_Canvas.transform.SetPositionAndRotation(camera.transform.position + forward * 1.5f,
-            Quaternion.LookRotation(forward, Vector3.up));
+
+        var camera = Camera.main;
+        if (m_PlacedCamera != null && m_PlacedCamera == camera)
+            return;
+        if (m_PlacementCamera != camera)
+        {
+            ResetPlacement();
+            m_PlacementCamera = camera;
+        }
+        if (camera == null || !HasTrackedHeadPose(camera))
+        {
+            m_FirstTrackedFrame = -1;
+            return;
+        }
+        // Allow the camera's pose driver to apply the first tracked pose before anchoring.
+        if (m_FirstTrackedFrame < 0)
+        {
+            m_FirstTrackedFrame = Time.frameCount;
+            return;
+        }
+        if (Time.frameCount == m_FirstTrackedFrame)
+            return;
+
+        var view = camera.transform;
+        Vector3 forward = view.forward;
+        Vector3 up = Mathf.Abs(Vector3.Dot(forward, Vector3.up)) < 0.98f ? Vector3.up : view.up;
+        m_Canvas.transform.SetPositionAndRotation(view.position + forward * 1.5f,
+            Quaternion.LookRotation(forward, up));
+        m_Canvas.worldCamera = camera;
+        m_PlacedCamera = camera;
+        UpdateCanvasVisibility();
+    }
+
+    static bool HasTrackedHeadPose(Camera camera)
+    {
+        const InputTrackingState required = InputTrackingState.Position | InputTrackingState.Rotation;
+        if (camera.TryGetComponent<TrackedPoseDriver>(out var driver) &&
+            driver.trackingStateInput.action is { enabled: true } action && action.controls.Count > 0)
+            return ((InputTrackingState)action.ReadValue<int>() & required) == required;
+
+        var headset = InputDevices.GetDeviceAtXRNode(XRNode.Head);
+        if (!headset.isValid)
+            return false;
+
+        if (headset.TryGetFeatureValue(UnityEngine.XR.CommonUsages.trackingState, out var tracking))
+            return (tracking & required) == required;
+        return headset.TryGetFeatureValue(UnityEngine.XR.CommonUsages.isTracked, out bool tracked) && tracked;
     }
 
     void Update()
@@ -88,9 +144,10 @@ public sealed class KitchenStartMenu : MonoBehaviour
             (desktopMenu || (vrMenu && !m_LastMenuButton)))
         {
             m_Visible = !m_Visible;
-            m_Canvas.gameObject.SetActive(m_Visible);
             if (m_Visible && m_WorldSpace)
-                PlaceInFrontOfPlayer();
+                ResetPlacement();
+            else
+                UpdateCanvasVisibility();
         }
         m_LastMenuButton = vrMenu;
         if (m_Status != null)
@@ -126,11 +183,6 @@ public sealed class KitchenStartMenu : MonoBehaviour
                     interaction.enabled = true;
             m_PausedInteractions.Clear();
         }
-        m_Visible = true;
-        m_Canvas.gameObject.SetActive(true);
-        m_Canvas.worldCamera = Camera.main;
-        if (m_WorldSpace)
-            PlaceInFrontOfPlayer();
         if (m_Panel != null)
         {
             m_Panel.gameObject.SetActive(false);
@@ -155,7 +207,7 @@ public sealed class KitchenStartMenu : MonoBehaviour
                 if (m_Session.GameplayStarted)
                 {
                     m_Visible = false;
-                    m_Canvas.gameObject.SetActive(false);
+                    UpdateCanvasVisibility();
                 }
             });
             else
@@ -186,11 +238,12 @@ public sealed class KitchenStartMenu : MonoBehaviour
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
-        if (m_Session.GameplayStarted)
-        {
-            m_Visible = false;
-            m_Canvas.gameObject.SetActive(false);
-        }
+        bool opening = !m_Visible && !m_Session.GameplayStarted;
+        m_Visible = !m_Session.GameplayStarted;
+        if (opening && m_WorldSpace)
+            ResetPlacement();
+        else
+            UpdateCanvasVisibility();
     }
 
     void BuildCodeInput()

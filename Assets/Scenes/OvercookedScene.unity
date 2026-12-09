@@ -1723,6 +1723,10 @@ PrefabInstance:
       propertyPath: m_IngredientPrefab
       value: 
       objectReference: {fileID: 2665520285281511623, guid: 25bef9e091ace96458a83211c2470a54, type: 3}
+    - target: {fileID: 7352000000000000003, guid: 7d1c08e01abd0c74e8c165d0b0f462a7, type: 3}
+      propertyPath: m_IngredientScaleReference
+      value:
+      objectReference: {fileID: 2092489933}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10287,6 +10291,10 @@ PrefabInstance:
       propertyPath: m_IngredientPrefab
       value: 
       objectReference: {fileID: 2424447556051427875, guid: 0b88ee9d7c677a0448ed808684147de9, type: 3}
+    - target: {fileID: 7352000000000000003, guid: 7d1c08e01abd0c74e8c165d0b0f462a7, type: 3}
+      propertyPath: m_IngredientScaleReference
+      value:
+      objectReference: {fileID: 2092489933}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11296,6 +11304,10 @@ PrefabInstance:
       propertyPath: m_IngredientPrefab
       value: 
       objectReference: {fileID: 2586727386489638507, guid: 99d472043485e2347b2ea7cade12fd47, type: 3}
+    - target: {fileID: 7352000000000000003, guid: 7d1c08e01abd0c74e8c165d0b0f462a7, type: 3}
+      propertyPath: m_IngredientScaleReference
+      value:
+      objectReference: {fileID: 2092489933}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -13030,6 +13042,10 @@ PrefabInstance:
       propertyPath: m_IngredientPrefab
       value: 
       objectReference: {fileID: 8731423229729657886, guid: 18777816278596f47972ddb28e0df64c, type: 3}
+    - target: {fileID: 7352000000000000003, guid: 7d1c08e01abd0c74e8c165d0b0f462a7, type: 3}
+      propertyPath: m_IngredientScaleReference
+      value:
+      objectReference: {fileID: 2092489933}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

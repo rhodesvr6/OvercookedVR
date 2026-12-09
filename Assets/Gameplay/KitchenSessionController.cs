@@ -52,7 +52,7 @@ public sealed class KitchenSessionController : MonoBehaviour
         m_Network = network.AddComponent<NetworkManager>();
         m_Network.NetworkConfig = new NetworkConfig
         {
-            ProtocolVersion = 1,
+            ProtocolVersion = 2,
             NetworkTransport = transport,
             EnableSceneManagement = true,
             PlayerPrefab = Resources.Load<GameObject>("NetworkKitchenPlayer"),

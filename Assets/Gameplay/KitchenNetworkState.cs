@@ -11,6 +11,8 @@ internal struct KitchenInput : INetworkSerializable
     public KitchenInputKind Kind;
     public Vector3 Position;
     public Quaternion Rotation;
+    public Vector3 ReleaseVelocity;
+    public Vector3 ReleaseAngularVelocity;
 
     public bool IsFinite => float.IsFinite(Position.sqrMagnitude) &&
         Mathf.Abs(Quaternion.Dot(Rotation, Rotation) - 1f) < 0.01f;
@@ -21,6 +23,11 @@ internal struct KitchenInput : INetworkSerializable
         serializer.SerializeValue(ref Kind);
         serializer.SerializeValue(ref Position);
         serializer.SerializeValue(ref Rotation);
+        if (Kind == KitchenInputKind.Release)
+        {
+            serializer.SerializeValue(ref ReleaseVelocity);
+            serializer.SerializeValue(ref ReleaseAngularVelocity);
+        }
     }
 }
 
@@ -44,6 +51,7 @@ internal struct KitchenItemState : INetworkSerializable
     public ulong Holder;
     public Vector3 Position;
     public Quaternion Rotation;
+    public Vector3 WorldScale;
     public KitchenItemFlags Flags;
     public int VisualState;
     public int Layers;
@@ -55,7 +63,8 @@ internal struct KitchenItemState : INetworkSerializable
     public bool SameAs(KitchenItemState other) =>
         Flags == other.Flags && Holder == other.Holder && VisualState == other.VisualState && Layers == other.Layers &&
         Mathf.Abs(Progress - other.Progress) < 0.002f && Mathf.Approximately(Chopping, other.Chopping) &&
-        (Position - other.Position).sqrMagnitude < 0.000001f && Quaternion.Angle(Rotation, other.Rotation) < 0.2f;
+        (Position - other.Position).sqrMagnitude < 0.000001f && Quaternion.Angle(Rotation, other.Rotation) < 0.2f &&
+        (WorldScale - other.WorldScale).sqrMagnitude < 0.000001f;
 
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
     {
@@ -64,6 +73,8 @@ internal struct KitchenItemState : INetworkSerializable
         serializer.SerializeValue(ref Holder);
         serializer.SerializeValue(ref Position);
         serializer.SerializeValue(ref Rotation);
+        if (Source >= 0)
+            serializer.SerializeValue(ref WorldScale);
         serializer.SerializeValue(ref Flags);
         serializer.SerializeValue(ref VisualState);
         serializer.SerializeValue(ref Layers);
