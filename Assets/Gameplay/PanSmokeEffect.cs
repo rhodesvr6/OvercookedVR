@@ -5,11 +5,17 @@ using UnityEngine;
 public class PanSmokeEffect : MonoBehaviour
 {
     [SerializeField] Transform m_EmitPoint;
+    [SerializeField] Material m_SmokeMaterial;
     ParticleSystem m_Particles;
-    Material m_ParticleMaterial;
 
     void Awake()
     {
+        if (m_SmokeMaterial == null)
+        {
+            Debug.LogWarning("Pan smoke needs a particle material.", this);
+            return;
+        }
+
         var emitter = new GameObject("Patty Smoke");
         emitter.transform.SetParent(m_EmitPoint != null ? m_EmitPoint : transform, false);
         emitter.transform.localPosition = new Vector3(0f, 0.07f, 0f);
@@ -39,14 +45,9 @@ public class PanSmokeEffect : MonoBehaviour
             new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.45f, 0.2f), new GradientAlphaKey(0f, 1f) });
         color.color = fade;
 
-        var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-        if (shader != null)
-        {
-            m_ParticleMaterial = new Material(shader);
-            var renderer = m_Particles.GetComponent<ParticleSystemRenderer>();
-            renderer.sharedMaterial = m_ParticleMaterial;
-            renderer.renderMode = ParticleSystemRenderMode.Billboard;
-        }
+        var renderer = m_Particles.GetComponent<ParticleSystemRenderer>();
+        renderer.sharedMaterial = m_SmokeMaterial;
+        renderer.renderMode = ParticleSystemRenderMode.Billboard;
     }
 
     public void SetSmoke(bool emitting, bool burned)
@@ -62,11 +63,5 @@ public class PanSmokeEffect : MonoBehaviour
             m_Particles.Play();
         else if (!emitting && m_Particles.isPlaying)
             m_Particles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-    }
-
-    void OnDestroy()
-    {
-        if (m_ParticleMaterial != null)
-            Destroy(m_ParticleMaterial);
     }
 }

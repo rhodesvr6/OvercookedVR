@@ -229,6 +229,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PanSmokeEffect
   m_EmitPoint: {fileID: 5653115556701289782}
+  m_SmokeMaterial: {fileID: 2100000, guid: d9afcb409663427fb1f2be14a621532f, type: 2}
 --- !u!1001 &5653115556079307857
 PrefabInstance:
   m_ObjectHideFlags: 0

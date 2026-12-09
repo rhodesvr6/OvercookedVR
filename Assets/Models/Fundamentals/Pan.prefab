@@ -390,3 +390,4 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   m_EmitPoint: {fileID: 624800103}
+  m_SmokeMaterial: {fileID: 2100000, guid: d9afcb409663427fb1f2be14a621532f, type: 2}
