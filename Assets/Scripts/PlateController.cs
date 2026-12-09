@@ -152,6 +152,11 @@ public class PlateController : MonoBehaviour
     internal void TakeFoodForServing(List<IngredientKind> ingredients)
     {
         ingredients.AddRange(m_Ingredients);
+        ClearFood();
+    }
+
+    internal void ClearFood()
+    {
         m_Ingredients.Clear();
         m_NextTransferTime = 0;
         RefreshVisuals();

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>Disposes of marked food overlapping the can's trigger box.</summary>
+/// <summary>Disposes of food and empties plates overlapping the can's trigger box.</summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(BoxCollider))]
 public sealed class TrashCan : MonoBehaviour
@@ -35,12 +35,24 @@ public sealed class TrashCan : MonoBehaviour
         int count = FindOverlaps(m_Zone);
         for (int i = 0; i < count; i++)
         {
-            if (m_Hits[i] == null)
+            Collider hit = m_Hits[i];
+            if (hit == null)
                 continue;
+
+            // The plate's solid collider reaches the opening before its food does.
+            if (!hit.isTrigger && hit.attachedRigidbody != null &&
+                hit.attachedRigidbody.TryGetComponent(out WashableDish dish))
+            {
+                if (dish.TryGetComponent(out PlateController plate) && plate.HasFood)
+                    plate.ClearFood();
+                if (dish.HasPlatedFood)
+                    dish.DiscardFood();
+                continue;
+            }
 
             // State visuals can be nested ingredient prefabs. Remove the outer ingredient,
             // while leaving its plate, pan, or controller intact.
-            var ingredients = m_Hits[i].GetComponentsInParent<TrashableFood>();
+            var ingredients = hit.GetComponentsInParent<TrashableFood>();
             if (ingredients.Length > 0)
                 ingredients[ingredients.Length - 1].Discard();
         }

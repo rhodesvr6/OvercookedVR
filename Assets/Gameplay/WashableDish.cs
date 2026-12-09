@@ -65,7 +65,11 @@ public sealed class WashableDish : MonoBehaviour
 
     internal void RemovePlatedFood(PlatedFood food) => m_PlacedFood.Remove(food);
 
-    internal bool TakeFoodForServing(List<IngredientKind> ingredients)
+    internal bool TakeFoodForServing(List<IngredientKind> ingredients) => RemoveFood(ingredients);
+
+    internal void DiscardFood() => RemoveFood(null);
+
+    bool RemoveFood(List<IngredientKind> ingredients)
     {
         bool recognized = true;
         for (int i = m_PlacedFood.Count - 1; i >= 0; i--)
@@ -74,7 +78,7 @@ public sealed class WashableDish : MonoBehaviour
             if (food == null)
                 continue;
 
-            if (!food.AddIngredientsForServing(ingredients))
+            if (ingredients != null && !food.AddIngredientsForServing(ingredients))
                 recognized = false;
             food.gameObject.SetActive(false);
             Destroy(food.gameObject);
