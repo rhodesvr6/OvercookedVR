@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -26,6 +27,8 @@ public sealed class KitchenStartMenu : MonoBehaviour
     Camera m_PlacedCamera;
     Camera m_PlacementCamera;
     int m_FirstTrackedFrame = -1;
+    XRInputSubsystem m_TrackingSubsystem;
+    bool m_TrackingOriginChanged;
     KitchenSessionController.PlayMode m_PreviousMode;
     readonly List<XRBaseInteractable> m_PausedInteractions = new List<XRBaseInteractable>();
 
@@ -84,10 +87,16 @@ public sealed class KitchenStartMenu : MonoBehaviour
             return;
 
         var camera = Camera.main;
-        if (m_PlacedCamera != null && m_PlacedCamera == camera)
+        bool inStartScene = camera != null && camera.gameObject.scene.name == KitchenSessionController.StartSceneName;
+        if (inStartScene)
+            ListenForTrackingOriginChanges();
+
+        bool recentered = inStartScene && m_TrackingOriginChanged;
+        if (!recentered && m_PlacedCamera != null && m_PlacedCamera == camera)
             return;
-        if (m_PlacementCamera != camera)
+        if (recentered || m_PlacementCamera != camera)
         {
+            m_TrackingOriginChanged = false;
             ResetPlacement();
             m_PlacementCamera = camera;
         }
@@ -105,15 +114,49 @@ public sealed class KitchenStartMenu : MonoBehaviour
         if (Time.frameCount == m_FirstTrackedFrame)
             return;
 
-        var view = camera.transform;
-        Vector3 forward = view.forward;
-        Vector3 up = Mathf.Abs(Vector3.Dot(forward, Vector3.up)) < 0.98f ? Vector3.up : view.up;
-        m_Canvas.transform.SetPositionAndRotation(view.position + forward * 1.5f,
-            Quaternion.LookRotation(forward, up));
+        var pose = GetMenuPose(camera, inStartScene);
+        m_Canvas.transform.SetPositionAndRotation(pose.position, pose.rotation);
         m_Canvas.worldCamera = camera;
         m_PlacedCamera = camera;
         UpdateCanvasVisibility();
     }
+
+    static Pose GetMenuPose(Camera camera, bool inStartScene)
+    {
+        const float menuDistance = 1.5f;
+        var view = camera.transform;
+        var xrOrigin = inStartScene ? camera.GetComponentInParent<XROrigin>() : null;
+        if (xrOrigin != null && xrOrigin.Origin != null)
+        {
+            var origin = xrOrigin.Origin.transform;
+            var facing = Quaternion.Euler(0f, origin.eulerAngles.y, 0f);
+            var eyeHeightAtOrigin = new Vector3(origin.position.x, view.position.y, origin.position.z);
+            return new Pose(eyeHeightAtOrigin + facing * (Vector3.forward * menuDistance), facing);
+        }
+
+        Vector3 forward = view.forward;
+        Vector3 up = Mathf.Abs(Vector3.Dot(forward, Vector3.up)) < 0.98f ? Vector3.up : view.up;
+        return new Pose(view.position + forward * menuDistance, Quaternion.LookRotation(forward, up));
+    }
+
+    void ListenForTrackingOriginChanges()
+    {
+        if (m_TrackingSubsystem != null && m_TrackingSubsystem.running)
+            return;
+
+        var subsystem = InputDevices.GetDeviceAtXRNode(XRNode.Head).subsystem;
+        if (subsystem == m_TrackingSubsystem)
+            return;
+
+        if (m_TrackingSubsystem != null)
+            m_TrackingSubsystem.trackingOriginUpdated -= OnTrackingOriginUpdated;
+        m_TrackingSubsystem = subsystem;
+        if (m_TrackingSubsystem != null)
+            m_TrackingSubsystem.trackingOriginUpdated += OnTrackingOriginUpdated;
+    }
+
+    // Multiple notifications for one recenter can be handled together during placement.
+    void OnTrackingOriginUpdated(XRInputSubsystem _) => m_TrackingOriginChanged = true;
 
     static bool HasTrackedHeadPose(Camera camera)
     {
@@ -332,6 +375,8 @@ public sealed class KitchenStartMenu : MonoBehaviour
 
     void OnDestroy()
     {
+        if (m_TrackingSubsystem != null)
+            m_TrackingSubsystem.trackingOriginUpdated -= OnTrackingOriginUpdated;
         if (m_Session != null)
             m_Session.Changed -= Refresh;
     }
