@@ -64,18 +64,29 @@ public sealed class ChoppingKnife : MonoBehaviour
         if (!isActiveAndEnabled)
             return;
 
+        int index = -1;
         if (m_ChopClips != null && m_ChopClips.Length > 0)
         {
             // Avoid repeating the same take on consecutive chops.
-            int index = m_LastChopClip < 0 || m_ChopClips.Length == 1
+            index = m_LastChopClip < 0 || m_ChopClips.Length == 1
                 ? Random.Range(0, m_ChopClips.Length)
                 : (m_LastChopClip + Random.Range(1, m_ChopClips.Length)) % m_ChopClips.Length;
             m_LastChopClip = index;
-            if (m_ChopClips[index] != null)
-                m_ChopAudio.PlayOneShot(m_ChopClips[index], m_ChopVolume);
         }
 
-        if (isActiveAndEnabled && m_ChopHapticAmplitude > 0f && m_ChopHapticDuration > 0f &&
+        PlayChopFeedback(index, true);
+        KitchenReplication.Instance?.SendFeedback(this, KitchenFeedback.Chop, index);
+    }
+
+    internal void PlayChopFeedback(int index, bool haptics)
+    {
+        if (!isActiveAndEnabled)
+            return;
+
+        if (m_ChopClips != null && index >= 0 && index < m_ChopClips.Length && m_ChopClips[index] != null)
+            m_ChopAudio.PlayOneShot(m_ChopClips[index], m_ChopVolume);
+
+        if (haptics && m_ChopHapticAmplitude > 0f && m_ChopHapticDuration > 0f &&
             m_Grab.firstInteractorSelecting is XRBaseInputInteractor holder)
             holder.SendHapticImpulse(m_ChopHapticAmplitude, m_ChopHapticDuration);
     }

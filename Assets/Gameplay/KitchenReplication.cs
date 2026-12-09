@@ -25,6 +25,7 @@ internal sealed class KitchenReplication : MonoBehaviour
     readonly Dictionary<int, Item> m_Items = new Dictionary<int, Item>();
     readonly Dictionary<GameObject, int> m_PrefabIds = new Dictionary<GameObject, int>();
     readonly List<GameObject> m_Prefabs = new List<GameObject>();
+    readonly List<ServingConveyor> m_Conveyors = new List<ServingConveyor>();
     readonly HashSet<ulong> m_Receivers = new HashSet<ulong>();
     readonly HashSet<ulong> m_NewReceivers = new HashSet<ulong>();
     readonly List<KitchenItemState> m_Changes = new List<KitchenItemState>();
@@ -67,6 +68,7 @@ internal sealed class KitchenReplication : MonoBehaviour
         foreach (var root in roots)
         {
             RegisterSpawnSources(root);
+            m_Conveyors.AddRange(root.GetComponentsInChildren<ServingConveyor>(true));
 
             foreach (var paw in root.GetComponentsInChildren<PawTriggerBlendShape>(true))
             {
@@ -388,6 +390,53 @@ internal sealed class KitchenReplication : MonoBehaviour
         var player = LocalPlayer;
         if (m_Network.ConnectedClients.ContainsKey(client) && player != null && player.IsSpawned)
             player.EndKitchenGrabClientRpc(item.Id, ToClients(new[] { client }));
+    }
+
+    internal void SendFeedback(MonoBehaviour source, KitchenFeedback feedback, int variant = 0)
+    {
+        if (!m_Network.IsServer || m_Receivers.Count == 0)
+            return;
+
+        var player = LocalPlayer;
+        if (player == null || !player.IsSpawned)
+            return;
+
+        if (source is ServingConveyor conveyor)
+        {
+            int index = m_Conveyors.IndexOf(conveyor);
+            if (index >= 0)
+                player.KitchenFeedbackClientRpc(feedback, index, variant, Nobody, ToClients(CopyClients(m_Receivers)));
+            return;
+        }
+
+        foreach (var item in m_Items.Values)
+        {
+            if (item.Object != source.gameObject)
+                continue;
+
+            player.KitchenFeedbackClientRpc(feedback, item.Id, variant, item.RemoteHolder,
+                ToClients(CopyClients(m_Receivers)));
+            return;
+        }
+    }
+
+    internal void PlayFeedback(KitchenFeedback feedback, int id, int variant, ulong holder)
+    {
+        if (feedback == KitchenFeedback.Order)
+        {
+            if (id >= 0 && id < m_Conveyors.Count && m_Conveyors[id] != null)
+                m_Conveyors[id].PlayOrderFeedback(variant != 0);
+            return;
+        }
+
+        if (!m_Items.TryGetValue(id, out var item) || item.Object == null)
+            return;
+
+        bool haptics = holder == m_Network.LocalClientId && item.LocalGrab;
+        if (feedback == KitchenFeedback.Chop && item.Object.TryGetComponent(out ChoppingKnife knife))
+            knife.PlayChopFeedback(variant, haptics);
+        else if (feedback == KitchenFeedback.Scrub && item.Object.TryGetComponent(out DishSponge sponge))
+            sponge.PlayScrubFeedback(haptics);
     }
 
     void LateUpdate()

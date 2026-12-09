@@ -144,6 +144,14 @@ public sealed class NetworkKitchenPlayer : NetworkBehaviour
     }
 
     [ClientRpc]
+    internal void KitchenFeedbackClientRpc(KitchenFeedback feedback, int id, int variant, ulong holder,
+        ClientRpcParams recipients = default)
+    {
+        if (!IsServer)
+            KitchenReplication.Instance?.PlayFeedback(feedback, id, variant, holder);
+    }
+
+    [ClientRpc]
     internal void EndKitchenGrabClientRpc(int id, ClientRpcParams recipient = default)
     {
         if (!IsServer)

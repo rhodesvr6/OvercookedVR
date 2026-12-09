@@ -7,6 +7,8 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 [RequireComponent(typeof(XRGrabInteractable))]
 public sealed class DishSponge : MonoBehaviour
 {
+    const float ScrubFeedbackInterval = 0.06f;
+    const float ReplicaScrubGrace = 0.25f;
     internal static readonly List<DishSponge> ActiveSponges = new List<DishSponge>();
 
     [SerializeField] Collider m_ScrubContact;
@@ -18,6 +20,7 @@ public sealed class DishSponge : MonoBehaviour
     [SerializeField, Min(0f)] float m_ScrubHapticDuration = 0.035f;
     [SerializeField, Min(0.05f)] float m_ScrubHapticInterval = 0.12f;
     float m_NextHapticTime;
+    float m_NextScrubFeedbackTime;
     XRGrabInteractable m_Grab;
 
     void Awake()
@@ -36,9 +39,10 @@ public sealed class DishSponge : MonoBehaviour
 
     void Update()
     {
-        // A short grace period bridges frame ordering and small gaps between scrub strokes.
-        if (m_ScrubAudio.isPlaying && (Time.time - m_LastScrubTime > 0.08f ||
-            !KitchenReplication.IsHeld(m_Grab)))
+        bool replica = KitchenReplication.IsReplica;
+        float grace = replica ? ReplicaScrubGrace : 0.08f;
+        if (m_ScrubAudio.isPlaying && (Time.time - m_LastScrubTime > grace ||
+            (!replica && !KitchenReplication.IsHeld(m_Grab))))
             m_ScrubAudio.Stop();
     }
 
@@ -57,11 +61,25 @@ public sealed class DishSponge : MonoBehaviour
     {
         if (!isActiveAndEnabled || !KitchenReplication.IsHeld(m_Grab))
             return;
+
+        PlayScrubFeedback(true);
+        if (Time.time >= m_NextScrubFeedbackTime)
+        {
+            m_NextScrubFeedbackTime = Time.time + ScrubFeedbackInterval;
+            KitchenReplication.Instance?.SendFeedback(this, KitchenFeedback.Scrub);
+        }
+    }
+
+    internal void PlayScrubFeedback(bool haptics)
+    {
+        if (!isActiveAndEnabled)
+            return;
+
         m_LastScrubTime = Time.time;
         if (m_ScrubAudio.clip != null && !m_ScrubAudio.isPlaying)
             m_ScrubAudio.Play();
 
-        if (!isActiveAndEnabled || Time.time < m_NextHapticTime ||
+        if (!haptics || Time.time < m_NextHapticTime ||
             m_ScrubHapticAmplitude <= 0f || m_ScrubHapticDuration <= 0f ||
             m_Grab.firstInteractorSelecting is not XRBaseInputInteractor holder)
             return;
@@ -73,6 +91,7 @@ public sealed class DishSponge : MonoBehaviour
     void OnEnable()
     {
         m_NextHapticTime = 0f;
+        m_NextScrubFeedbackTime = 0f;
         ActiveSponges.Add(this);
     }
     void OnDisable()

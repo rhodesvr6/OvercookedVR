@@ -81,14 +81,20 @@ public sealed class ServingConveyor : MonoBehaviour
         if (m_Orders != null)
         {
             bool accepted = foodRecognized && m_Orders.TryServe(m_ServedIngredients);
-            AudioClip feedback = accepted ? m_OrderSuccessClip : m_OrderErrorClip;
-            if (feedback != null)
-                m_OrderAudio.PlayOneShot(feedback, m_OrderVolume);
+            PlayOrderFeedback(accepted);
+            KitchenReplication.Instance?.SendFeedback(this, KitchenFeedback.Order, accepted ? 1 : 0);
         }
 
         dish.SetDirty(true);
         dish.gameObject.SetActive(false);
         StartCoroutine(ReturnPlate(dish, new StackedPlate(body, other)));
+    }
+
+    internal void PlayOrderFeedback(bool accepted)
+    {
+        AudioClip clip = accepted ? m_OrderSuccessClip : m_OrderErrorClip;
+        if (isActiveAndEnabled && clip != null)
+            m_OrderAudio.PlayOneShot(clip, m_OrderVolume);
     }
 
     IEnumerator ReturnPlate(WashableDish dish, StackedPlate plate)

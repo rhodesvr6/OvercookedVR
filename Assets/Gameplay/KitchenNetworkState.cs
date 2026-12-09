@@ -4,6 +4,7 @@ using Unity.Netcode;
 using UnityEngine;
 
 internal enum KitchenInputKind : byte { Grab, Move, Release, ToggleLid, Activate, Deactivate }
+internal enum KitchenFeedback : byte { Chop, Scrub, Order }
 
 internal struct KitchenInput : INetworkSerializable
 {
