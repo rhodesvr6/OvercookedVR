@@ -13628,7 +13628,7 @@ GameObject:
   - component: {fileID: 8758963104400000012}
   m_Layer: 0
   m_Name: Avatar Setup Preview
-  m_TagString: EditorOnly
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -13670,6 +13670,11 @@ MonoBehaviour:
   - {fileID: 8758963104400000020}
   - {fileID: 8758963104400000016}
   - {fileID: 8758963104400000018}
+  m_SpawnAnchors:
+  - {fileID: 8758963104400000030}
+  - {fileID: 8758963104400000032}
+  - {fileID: 8758963104400000034}
+  - {fileID: 8758963104400000036}
   m_HeadOffset: {x: 0, y: -1.3644482, z: 0}
 --- !u!1 &8758963104400000013
 GameObject:
@@ -13682,7 +13687,7 @@ GameObject:
   - component: {fileID: 8758963104400000014}
   m_Layer: 0
   m_Name: Body - mori_calliope
-  m_TagString: Untagged
+  m_TagString: EditorOnly
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -13714,7 +13719,7 @@ GameObject:
   - component: {fileID: 8758963104400000016}
   m_Layer: 0
   m_Name: Body - gawr_gura
-  m_TagString: Untagged
+  m_TagString: EditorOnly
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -13746,7 +13751,7 @@ GameObject:
   - component: {fileID: 8758963104400000018}
   m_Layer: 0
   m_Name: Body - takanashi_kiara
-  m_TagString: Untagged
+  m_TagString: EditorOnly
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -13778,7 +13783,7 @@ GameObject:
   - component: {fileID: 8758963104400000020}
   m_Layer: 0
   m_Name: Body - amelia_waston
-  m_TagString: Untagged
+  m_TagString: EditorOnly
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

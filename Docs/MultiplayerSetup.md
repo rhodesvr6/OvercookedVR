@@ -40,8 +40,8 @@ For testing, wait for **Kitchen avatars ready** in the Console, then use matchin
 
 ### Adjust bodies in the scene
 
-In OvercookedScene, select **Avatar Setup Preview** and press **F** to frame all four models. Expand a display anchor and adjust its **Body - ...** child Transform to change that body's position, rotation, or scale. Its pivot is at the visual bottom center. The **Imported Visual** child contains the offset needed to center the source GLB; leave that child in place. The anchors only separate the models for display. Cyan spheres mark the headset position; adjust Head Offset on the preview root for the shared headset-to-body offset.
+In OvercookedScene, select **Avatar Setup Preview** and press **F** to frame all four models. Move or turn a display anchor to set where that avatar slot starts in multiplayer. The XR rig uses the anchor’s horizontal position and yaw at the kitchen’s existing floor height. Expand an anchor and adjust its **Body - ...** child Transform to tune the avatar model. Its pivot is at the visual bottom center. The **Imported Visual** child contains the offset needed to center the source GLB. Cyan spheres mark the preview headset position. Adjust **Head Offset** on the preview root for the shared headset-to-body offset.
 
-Select Avatar Setup Preview again and click **Save offsets to player prefab** in its Inspector. This copies the body transforms and Head Offset into NetworkKitchenPlayer.prefab, including the inherited scale from the preview. Save the scene to retain the preview setup. Preview objects hide in Play mode and are excluded from builds.
+Select Avatar Setup Preview again and click **Save offsets to player prefab** in its Inspector. This copies the body transforms and Head Offset into NetworkKitchenPlayer.prefab, including the inherited scale from the preview. Save the scene to retain the anchor positions and preview setup. The avatar preview models hide in Play mode and are excluded from builds.
 
 Reference: [Unity Sessions with Netcode](https://docs.unity.com/en-us/mps-sdk/tutorials/build-your-first-session).

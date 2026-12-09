@@ -7,7 +7,7 @@ public sealed class AvatarSetupPreviewEditor : Editor
     public override void OnInspectorGUI()
     {
         DrawDefaultInspector();
-        EditorGUILayout.HelpBox("Adjust the Body object under each display anchor. Its pivot is at the model's bottom center. The Imported Visual child compensates for the source GLB's offset; leave it in place. Cyan spheres mark the headset position. Display anchor positions only arrange the previews and are not saved to the player prefab.", MessageType.Info);
+        EditorGUILayout.HelpBox("Move and turn each display anchor to set the multiplayer spawn position and facing direction. The XR rig keeps the kitchen floor height. Adjust the Body child to tune the avatar model. Cyan spheres mark the preview headset position.", MessageType.Info);
         using (new EditorGUI.DisabledScope(Application.isPlaying))
             if (GUILayout.Button("Save offsets to player prefab"))
                 SaveOffsets((AvatarSetupPreview)target);

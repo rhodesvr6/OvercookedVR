@@ -43,6 +43,7 @@ internal sealed class KitchenReplication : MonoBehaviour
 
     internal PawTriggerBlendShape LeftPaw { get; private set; }
     internal PawTriggerBlendShape RightPaw { get; private set; }
+    internal AvatarSetupPreview AvatarSetup { get; private set; }
 
     NetworkKitchenPlayer LocalPlayer =>
         m_Network.LocalClient?.PlayerObject?.GetComponent<NetworkKitchenPlayer>();
@@ -79,6 +80,8 @@ internal sealed class KitchenReplication : MonoBehaviour
             }
             if (m_Orders == null)
                 m_Orders = root.GetComponentInChildren<CustomerOrders>(true);
+            if (AvatarSetup == null)
+                AvatarSetup = root.GetComponentInChildren<AvatarSetupPreview>(true);
 
             foreach (var node in root.GetComponentsInChildren<Transform>(true))
             {

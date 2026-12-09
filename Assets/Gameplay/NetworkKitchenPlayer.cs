@@ -1,4 +1,5 @@
 using Unity.Netcode;
+using Unity.XR.CoreUtils;
 using UnityEngine;
 
 /// <summary>One server-assigned body per player; the owner supplies headset pose.</summary>
@@ -21,6 +22,7 @@ public sealed class NetworkKitchenPlayer : NetworkBehaviour
         default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
     Camera m_LocalCamera;
+    KitchenReplication m_PositionedKitchen;
     PawTriggerBlendShape m_LeftPaw;
     PawTriggerBlendShape m_RightPaw;
     float m_NextPoseTime;
@@ -64,6 +66,7 @@ public sealed class NetworkKitchenPlayer : NetworkBehaviour
         var kitchen = KitchenReplication.Instance;
         if (kitchen == null || !KitchenSessionController.IsGameplayRunning)
         {
+            m_PositionedKitchen = null;
             m_LocalCamera = null;
             SetBodyVisibility(false);
             return;
@@ -72,7 +75,15 @@ public sealed class NetworkKitchenPlayer : NetworkBehaviour
         {
             if (m_LocalCamera == null)
                 m_LocalCamera = Camera.main;
-            if (m_LocalCamera != null && Time.unscaledTime >= m_NextPoseTime)
+            if (m_LocalCamera == null || AvatarSlot < 0)
+                return;
+            if (m_PositionedKitchen != kitchen)
+            {
+                if (KitchenSessionController.Instance?.UseReplayPose != true)
+                    PositionLocalRig(kitchen.AvatarSetup?.GetSpawnAnchor(AvatarSlot));
+                m_PositionedKitchen = kitchen;
+            }
+            if (Time.unscaledTime >= m_NextPoseTime)
             {
                 m_HeadPosition.Value = m_LocalCamera.transform.position;
                 m_HeadYaw.Value = m_LocalCamera.transform.eulerAngles.y;
@@ -101,6 +112,22 @@ public sealed class NetworkKitchenPlayer : NetworkBehaviour
             Quaternion.Slerp(transform.rotation, rotation, blend));
         ShowPaw(ref m_LeftPaw, kitchen.LeftPaw, m_LeftHand.Value, kitchen.transform);
         ShowPaw(ref m_RightPaw, kitchen.RightPaw, m_RightHand.Value, kitchen.transform);
+    }
+
+    void PositionLocalRig(Transform anchor)
+    {
+        if (anchor == null)
+            return;
+
+        var xrOrigin = m_LocalCamera.GetComponentInParent<XROrigin>();
+        if (xrOrigin == null || xrOrigin.Origin == null)
+            return;
+
+        var rig = xrOrigin.Origin.transform;
+        // Preview body height is for display. Keep the XR rig grounded at the scene's floor height.
+        var position = new Vector3(anchor.position.x, rig.position.y, anchor.position.z);
+        var rotation = Quaternion.Euler(0f, anchor.eulerAngles.y, 0f);
+        rig.SetPositionAndRotation(position, rotation);
     }
 
     static void ShowPaw(ref PawTriggerBlendShape replica, PawTriggerBlendShape source, KitchenHandPose pose, Transform parent)
