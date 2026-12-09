@@ -17,6 +17,8 @@ public class BeefPattyCooking : MonoBehaviour
     [SerializeField] GameObject m_CookedVisual;
     [SerializeField] GameObject m_BurnedVisual;
     [SerializeField] WorldProgressBar m_ProgressBarPrefab;
+    [Header("Cooking Audio")]
+    [SerializeField] AudioClip m_CookedClip;
     WorldProgressBar m_ProgressBar;
 
     public BeefPattyState State { get; private set; }
@@ -29,6 +31,7 @@ public class BeefPattyCooking : MonoBehaviour
     float m_CookTime, m_BurnTime;
     bool m_ReceivingHeat;
     bool m_ReplicaOnPan;
+    bool m_HasReplicaState;
     Transform m_Pan;
     Transform m_PreviousParent;
     readonly List<XRGrabInteractable> m_PausedGrabs = new List<XRGrabInteractable>();
@@ -87,7 +90,10 @@ public class BeefPattyCooking : MonoBehaviour
             m_CookTime += elapsed;
             remainingTime -= elapsed;
             if (m_CookTime >= m_CookDuration)
+            {
                 ChangeState(BeefPattyState.Cooked);
+                PlayCookedCue();
+            }
         }
         if (State == BeefPattyState.Cooked)
         {
@@ -107,10 +113,21 @@ public class BeefPattyCooking : MonoBehaviour
 
     internal void ApplyReplicaState(BeefPattyState state, float progress, bool onPan)
     {
+        // An already-cooked patty in the initial snapshot should stay quiet for a late joiner.
+        bool justCooked = m_HasReplicaState && State == BeefPattyState.Raw && state == BeefPattyState.Cooked;
+        m_HasReplicaState = true;
         m_ReplicaOnPan = onPan;
         m_CookTime = progress * m_CookDuration;
         ChangeState(state);
+        if (justCooked)
+            PlayCookedCue();
         RefreshProgressBar();
+    }
+
+    void PlayCookedCue()
+    {
+        if (isActiveAndEnabled && m_CookedClip != null)
+            AudioSource.PlayClipAtPoint(m_CookedClip, transform.position, 0.7f);
     }
 
     /// <summary>Call after releasing from the hand. The anchor defines the patty pose.</summary>
