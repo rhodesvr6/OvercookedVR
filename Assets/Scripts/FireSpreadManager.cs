@@ -61,30 +61,57 @@ public class FireSpreadManager : MonoBehaviour
     {
         Vector3 forward = Vector3.ProjectOnPlane(aisleDirection, Vector3.up).normalized;
         Vector3 right = Vector3.Cross(Vector3.up, forward);
+        if (m_RoomRoot != null)
+        {
+            forward = m_RoomRoot.TransformVector(m_RoomRoot.InverseTransformDirection(forward));
+            right = m_RoomRoot.TransformVector(m_RoomRoot.InverseTransformDirection(right));
+        }
+
+        float verticalScale = m_RoomRoot != null ? Mathf.Abs(m_RoomRoot.lossyScale.y) : 1f;
         var wait = new WaitForSeconds(m_SpreadInterval);
         foreach (Vector2 offset in s_SpreadOffsets)
         {
             yield return wait;
 
-            Vector3 step = right * offset.x + forward * offset.y;
-            if (m_RoomRoot != null)
-                step = m_RoomRoot.TransformVector(m_RoomRoot.InverseTransformDirection(step));
-            Vector3 position = origin + step;
-            if (m_FloorVisual != null)
+            // If the default spot is occupied, look a little farther into the aisle.
+            for (int attempt = 0; attempt < 3; attempt++)
             {
-                Bounds floor = m_FloorVisual.bounds;
-                if (!floor.Contains(new Vector3(position.x, floor.center.y, position.z)))
-                    continue;
-            }
-            if (Physics.Raycast(position, Vector3.down, out RaycastHit surface, 3f,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
-                (m_FloorCollider == null || surface.collider == m_FloorCollider))
-            {
-                float clearance = m_RoomRoot != null ? 0.05f * m_RoomRoot.lossyScale.y : 0.05f;
-                Vector3 firePosition = surface.point;
-                firePosition.y = GetFloorHeight(firePosition.y) + clearance;
-                SpawnFire(m_GroundFirePrefab, firePosition);
+                Vector3 position = origin + right * offset.x + forward * (offset.y + attempt * 0.8f);
+                if (TryPlaceOnFloor(position, verticalScale, out var firePosition))
+                {
+                    SpawnFire(m_GroundFirePrefab, firePosition);
+                    break;
+                }
             }
         }
+    }
+
+    bool TryPlaceOnFloor(Vector3 position, float verticalScale, out Vector3 firePosition)
+    {
+        firePosition = position;
+        if (m_FloorVisual != null)
+        {
+            // The room's visible floor sits above the collision plane. Check clearance at
+            // the flame instead of casting from the burner through countertops and props.
+            Bounds floor = m_FloorVisual.bounds;
+            if (!floor.Contains(new Vector3(position.x, floor.center.y, position.z)))
+                return false;
+            firePosition = new Vector3(position.x, floor.max.y, position.z);
+        }
+        else
+        {
+            var ray = new Ray(position, Vector3.down);
+            bool hitFloor = m_FloorCollider != null
+                ? m_FloorCollider.Raycast(ray, out RaycastHit hit, 3f)
+                : Physics.Raycast(ray, out hit, 3f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            if (!hitFloor)
+                return false;
+            firePosition = hit.point;
+        }
+
+        firePosition += Vector3.up * (0.05f * verticalScale);
+        float clearanceRadius = 0.25f * verticalScale;
+        return !Physics.CheckSphere(firePosition + Vector3.up * clearanceRadius, clearanceRadius,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
     }
 }
