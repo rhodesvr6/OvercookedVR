@@ -231,6 +231,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: TomatoContainer
       objectReference: {fileID: 0}
+    - target: {fileID: 1273243235461256725, guid: 0b88ee9d7c677a0448ed808684147de9, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1273243235461256725, guid: 0b88ee9d7c677a0448ed808684147de9, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1273243235461256725, guid: 0b88ee9d7c677a0448ed808684147de9, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -705,6 +717,18 @@ PrefabInstance:
     - target: {fileID: 8731423229729657886, guid: 18777816278596f47972ddb28e0df64c, type: 3}
       propertyPath: m_Name
       value: MeatContainer
+      objectReference: {fileID: 0}
+    - target: {fileID: 7088049752332881230, guid: 18777816278596f47972ddb28e0df64c, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.58598
+      objectReference: {fileID: 0}
+    - target: {fileID: 7088049752332881230, guid: 18777816278596f47972ddb28e0df64c, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.4987803
+      objectReference: {fileID: 0}
+    - target: {fileID: 7088049752332881230, guid: 18777816278596f47972ddb28e0df64c, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.58598
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1723,10 +1747,6 @@ PrefabInstance:
       propertyPath: m_IngredientPrefab
       value: 
       objectReference: {fileID: 2665520285281511623, guid: 25bef9e091ace96458a83211c2470a54, type: 3}
-    - target: {fileID: 7352000000000000003, guid: 7d1c08e01abd0c74e8c165d0b0f462a7, type: 3}
-      propertyPath: m_IngredientScaleReference
-      value:
-      objectReference: {fileID: 2092489933}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2318,6 +2338,18 @@ PrefabInstance:
     - target: {fileID: 2586727386489638507, guid: 99d472043485e2347b2ea7cade12fd47, type: 3}
       propertyPath: m_Name
       value: BunContainer
+      objectReference: {fileID: 0}
+    - target: {fileID: 7626109859743209639, guid: 99d472043485e2347b2ea7cade12fd47, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7626109859743209639, guid: 99d472043485e2347b2ea7cade12fd47, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7626109859743209639, guid: 99d472043485e2347b2ea7cade12fd47, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.3
       objectReference: {fileID: 0}
     - target: {fileID: 7626109859743209639, guid: 99d472043485e2347b2ea7cade12fd47, type: 3}
       propertyPath: m_LocalPosition.x
@@ -9631,6 +9663,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: TomatoContainer (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 1273243235461256725, guid: 0b88ee9d7c677a0448ed808684147de9, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1273243235461256725, guid: 0b88ee9d7c677a0448ed808684147de9, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1273243235461256725, guid: 0b88ee9d7c677a0448ed808684147de9, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10291,10 +10335,6 @@ PrefabInstance:
       propertyPath: m_IngredientPrefab
       value: 
       objectReference: {fileID: 2424447556051427875, guid: 0b88ee9d7c677a0448ed808684147de9, type: 3}
-    - target: {fileID: 7352000000000000003, guid: 7d1c08e01abd0c74e8c165d0b0f462a7, type: 3}
-      propertyPath: m_IngredientScaleReference
-      value:
-      objectReference: {fileID: 2092489933}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11304,10 +11344,6 @@ PrefabInstance:
       propertyPath: m_IngredientPrefab
       value: 
       objectReference: {fileID: 2586727386489638507, guid: 99d472043485e2347b2ea7cade12fd47, type: 3}
-    - target: {fileID: 7352000000000000003, guid: 7d1c08e01abd0c74e8c165d0b0f462a7, type: 3}
-      propertyPath: m_IngredientScaleReference
-      value:
-      objectReference: {fileID: 2092489933}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11893,6 +11929,18 @@ PrefabInstance:
       value: CheeseContainer (1)
       objectReference: {fileID: 0}
     - target: {fileID: 4787840060508237451, guid: 25bef9e091ace96458a83211c2470a54, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4787840060508237451, guid: 25bef9e091ace96458a83211c2470a54, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4787840060508237451, guid: 25bef9e091ace96458a83211c2470a54, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4787840060508237451, guid: 25bef9e091ace96458a83211c2470a54, type: 3}
       propertyPath: m_LocalPosition.x
       value: 3.312592
       objectReference: {fileID: 0}
@@ -12378,6 +12426,18 @@ PrefabInstance:
     - target: {fileID: 2665520285281511623, guid: 25bef9e091ace96458a83211c2470a54, type: 3}
       propertyPath: m_Name
       value: CheeseContainer
+      objectReference: {fileID: 0}
+    - target: {fileID: 4787840060508237451, guid: 25bef9e091ace96458a83211c2470a54, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4787840060508237451, guid: 25bef9e091ace96458a83211c2470a54, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4787840060508237451, guid: 25bef9e091ace96458a83211c2470a54, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4787840060508237451, guid: 25bef9e091ace96458a83211c2470a54, type: 3}
       propertyPath: m_LocalPosition.x
@@ -13042,10 +13102,6 @@ PrefabInstance:
       propertyPath: m_IngredientPrefab
       value: 
       objectReference: {fileID: 8731423229729657886, guid: 18777816278596f47972ddb28e0df64c, type: 3}
-    - target: {fileID: 7352000000000000003, guid: 7d1c08e01abd0c74e8c165d0b0f462a7, type: 3}
-      propertyPath: m_IngredientScaleReference
-      value:
-      objectReference: {fileID: 2092489933}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
