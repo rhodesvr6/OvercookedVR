@@ -235,7 +235,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0b99319036bc4415979bb14c1b34c483, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IngredientPreparation
-  m_WholeVisual: {fileID: 139893092648101480, guid: f2d8a1c850a534d4eb1e3eb246712fdc, type: 3}
+  m_WholeVisual: {fileID: 3229479119100080337}
   m_PreparedVisual: {fileID: 2524265306778874631}
   m_WholeGrabAnchor: {fileID: 7354000000000000003}
   m_PreparedGrabAnchor: {fileID: 7354000000000000005}
