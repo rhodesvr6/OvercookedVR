@@ -149,7 +149,7 @@ public class BeefPattyPan : MonoBehaviour
                 Vector3 pattyPosition = m_PattyAnchor != null ? m_PattyAnchor.position : transform.position;
                 StoveHeatZone burner = FindClosestBurner(pattyPosition);
                 Vector3 firePosition = burner != null ? burner.BurnerPosition : pattyPosition;
-                KitchenReplication.Spawn(m_FirePrefab, firePosition, Quaternion.identity);
+                FireSpreadManager.SpawnFire(m_FirePrefab, firePosition);
                 if (burner != null)
                     FireSpreadManager.Instance?.StartSpreading(firePosition, burner.AisleDirection);
             }

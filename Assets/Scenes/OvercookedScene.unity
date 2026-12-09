@@ -281,7 +281,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5a2fcc43877ca1e43b2553d40e16542c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerFireDisable
-  m_FireCheckRadius: 1.2
+  m_FireCheckRadius: 0.24
   m_TimeToDisable: 0.2
   m_ExtinguisherOnlyLayer:
     m_Bits: 2
@@ -3013,8 +3013,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FireExtinguisher
   m_NozzlePoint: {fileID: 1188714993}
   m_FoamParticles: {fileID: 1188714995}
-  m_SprayRange: 5
-  m_SprayRadius: 0.35
+  m_SprayRange: 1
+  m_SprayRadius: 0.12
   m_SprayClip: {fileID: 8300000, guid: 41da4a6193db4cbf9dbf6a09fb898f6f, type: 3}
   m_SprayVolume: 0.5
 --- !u!1 &954803641
@@ -3174,6 +3174,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FireSpreadManager
   m_GroundFirePrefab: {fileID: 1582275357731197809, guid: 5334360cd0cfad84bbf6855beaf10de4, type: 3}
+  m_RoomRoot: {fileID: 2092489933}
+  m_FloorCollider: {fileID: 1249617918}
+  m_FloorVisual: {fileID: 2103483599}
   m_SpreadInterval: 1
 --- !u!4 &988313569
 Transform:
@@ -12325,6 +12328,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8e0ce131301e79e418c4c7338ce2e0e1, type: 3}
+--- !u!23 &2103483599 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: 8e0ce131301e79e418c4c7338ce2e0e1, type: 3}
+  m_PrefabInstance: {fileID: 2103483598}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &2113619452 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3240192443606420664, guid: 6c2149153f96dc54a8f12fd9a1ddc8fe, type: 3}

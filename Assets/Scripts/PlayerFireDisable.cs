@@ -6,7 +6,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 public class PlayerFireDisable : MonoBehaviour
 {
     [Header("Fire Detection")]
-    [SerializeField] float m_FireCheckRadius = 1.2f;
+    [SerializeField, Min(0.01f)] float m_FireCheckRadius = 0.24f;
     [SerializeField] float m_TimeToDisable = 2f;
 
     [Header("Interaction Lock")]
@@ -26,8 +26,12 @@ public class PlayerFireDisable : MonoBehaviour
 
     void Update()
     {
-        Vector3 checkPos = Camera.main != null ? Camera.main.transform.position : transform.position;
-        bool inFire = IsNearActiveFire(checkPos);
+        var camera = Camera.main;
+        Vector3 head = camera != null ? camera.transform.position : transform.position;
+        var fireSpread = FireSpreadManager.Instance;
+        float floorHeight = fireSpread != null ? fireSpread.GetFloorHeight(transform.position.y) : transform.position.y;
+        var feet = new Vector3(head.x, Mathf.Min(head.y, floorHeight + m_FireCheckRadius), head.z);
+        bool inFire = IsNearActiveFire(feet, head);
 
         if (inFire)
         {
@@ -43,9 +47,9 @@ public class PlayerFireDisable : MonoBehaviour
         }
     }
 
-    bool IsNearActiveFire(Vector3 center)
+    bool IsNearActiveFire(Vector3 feet, Vector3 head)
     {
-        Collider[] hits = Physics.OverlapSphere(center, m_FireCheckRadius, ~0, QueryTriggerInteraction.Collide);
+        Collider[] hits = Physics.OverlapCapsule(feet, head, m_FireCheckRadius, ~0, QueryTriggerInteraction.Collide);
         foreach (Collider hit in hits)
         {
             if (hit.CompareTag("Fire"))
