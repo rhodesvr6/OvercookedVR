@@ -291,7 +291,7 @@ MonoBehaviour:
   m_DishRenderer: {fileID: 4061539188962548845}
   m_DirtyMaterial: {fileID: 2100000, guid: e1ee0108481dc6449b0f19adeb31d400, type: 2}
   m_RequiredDistance: 3
-  m_JitterThreshold: 0.002
+  m_JitterThreshold: 0.01
 --- !u!114 &2489193865390545744
 MonoBehaviour:
   m_ObjectHideFlags: 0

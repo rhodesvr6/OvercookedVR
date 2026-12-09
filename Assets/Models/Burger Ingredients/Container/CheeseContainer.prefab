@@ -14,6 +14,8 @@ GameObject:
   - component: {fileID: 7354000000000000001}
   - component: {fileID: 8791910922639958310}
   - component: {fileID: 7723625248747001292}
+  - component: {fileID: 5677587476351183910}
+  - component: {fileID: 2699331746400341195}
   m_Layer: 0
   m_Name: CheeseContainer
   m_TagString: Untagged
@@ -242,6 +244,46 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IngredientType
   type: 1
   requiredActiveChild: {fileID: 2618708474743027184}
+--- !u!114 &5677587476351183910
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2665520285281511623}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0bc92f19bdc036439dd27784925264a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Choppable
+  chopsRequired: 6
+  minSwingSpeed: 1.25
+  chopCooldown: 0.35
+  slicedPrefab: {fileID: 3384501967590320614, guid: 8f9d3fee28bb50a41a323db556f12f45, type: 3}
+  onChopped:
+    m_PersistentCalls:
+      m_Calls: []
+  m_ProgressBarPrefab: {fileID: 0}
+--- !u!114 &2699331746400341195
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2665520285281511623}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0bc92f19bdc036439dd27784925264a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Choppable
+  chopsRequired: 6
+  minSwingSpeed: 1.25
+  chopCooldown: 0.35
+  slicedPrefab: {fileID: 3384501967590320614, guid: 8f9d3fee28bb50a41a323db556f12f45, type: 3}
+  onChopped:
+    m_PersistentCalls:
+      m_Calls: []
+  m_ProgressBarPrefab: {fileID: 0}
 --- !u!1001 &2924785224310180001
 PrefabInstance:
   m_ObjectHideFlags: 0
