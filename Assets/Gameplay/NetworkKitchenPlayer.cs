@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class NetworkKitchenPlayer : NetworkBehaviour
 {
     [SerializeField] GameObject[] m_Bodies = new GameObject[4];
-    [SerializeField] Vector3 m_HeadOffset = new Vector3(0f, -1.3644482f, 0f);
+    [SerializeField] Vector3 m_HeadOffset = new Vector3(0f, -0.27288964f, 0f);
     [Min(1f)] [SerializeField] float m_PoseUpdatesPerSecond = 20f;
     readonly NetworkVariable<int> m_AvatarSlot = new NetworkVariable<int>(-1);
     readonly NetworkVariable<Vector3> m_HeadPosition = new NetworkVariable<Vector3>(

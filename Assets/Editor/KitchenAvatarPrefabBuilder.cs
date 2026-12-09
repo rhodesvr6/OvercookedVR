@@ -11,8 +11,8 @@ using UnityEngine.SceneManagement;
 public static class KitchenAvatarPrefabBuilder
 {
     const string PrefabPath = "Assets/Resources/NetworkKitchenPlayer.prefab";
-    // Kitchen rig: CharacterController height 0.77 times world Y scale 1.7070756.
-    const float BodyHeight = 1.3144482f;
+    // World-space height of the bodies in the kitchen's Avatar Setup Preview.
+    const float BodyHeight = 0.26288964f;
     static readonly string[] Models =
     {
         "takodachi_mori_calliope", "takodachi_amelia_waston",

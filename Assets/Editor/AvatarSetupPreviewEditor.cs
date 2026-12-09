@@ -38,11 +38,14 @@ public sealed class AvatarSetupPreviewEditor : Editor
             {
                 var body = ((GameObject)bodies.GetArrayElementAtIndex(i).objectReferenceValue).transform;
                 var source = preview.BodyModels[i];
-                body.localPosition = source.localPosition;
+                // Drop the display anchor's position while keeping the scale it inherits.
+                Vector3 anchorScale = source.parent != null ? source.parent.lossyScale : Vector3.one;
+                body.localPosition = Vector3.Scale(source.localPosition, anchorScale);
                 body.localRotation = source.localRotation;
-                body.localScale = source.localScale;
+                body.localScale = source.lossyScale;
             }
-            serialized.FindProperty("m_HeadOffset").vector3Value = preview.HeadOffset;
+            serialized.FindProperty("m_HeadOffset").vector3Value = Vector3.Scale(preview.HeadOffset,
+                preview.transform.lossyScale);
             serialized.ApplyModifiedPropertiesWithoutUndo();
             PrefabUtility.SaveAsPrefabAsset(root, path);
             Debug.Log("Saved avatar body offsets to " + path, preview);
