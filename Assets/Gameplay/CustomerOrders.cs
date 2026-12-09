@@ -42,6 +42,9 @@ public sealed class CustomerOrders : MonoBehaviour
     int m_NextOrderSecond;
     int m_LastDisplayedSecond = -1;
     int m_Score;
+    int m_OrdersDelivered;
+    int m_Tips;
+    int m_OrdersFailed;
     int m_ConsecutiveOrders;
     bool m_OrdersStarted;
 
@@ -126,6 +129,9 @@ public sealed class CustomerOrders : MonoBehaviour
         m_IsRoundOver = true;
         m_Orders.Clear();
         RefreshOrderList(ElapsedSeconds);
+        var session = KitchenSessionController.Instance;
+        if (session != null)
+            session.FinishRound(m_OrdersDelivered, m_Tips, m_OrdersFailed, m_Score);
         if (m_EndGamePanel != null)
             m_EndGamePanel.SetActive(true);
     }
@@ -136,7 +142,7 @@ public sealed class CustomerOrders : MonoBehaviour
             return;
 
         m_LastDisplayedSecond = elapsedSeconds;
-        bool missedOrder = m_Orders.RemoveAll(order => order.ExpiresAt <= elapsedSeconds) > 0;
+        int missedOrders = m_Orders.RemoveAll(order => order.ExpiresAt <= elapsedSeconds);
         bool refilled = FillOpenOrders(elapsedSeconds);
         if (refilled || m_NextOrderSecond <= elapsedSeconds)
         {
@@ -145,8 +151,9 @@ public sealed class CustomerOrders : MonoBehaviour
             m_NextOrderSecond = elapsedSeconds + OrderIntervalSeconds;
         }
 
-        if (missedOrder)
+        if (missedOrders > 0)
         {
+            m_OrdersFailed += missedOrders;
             m_ConsecutiveOrders = 0;
             RefreshScore();
         }
@@ -168,7 +175,10 @@ public sealed class CustomerOrders : MonoBehaviour
 
             m_Orders.RemoveAt(i);
             m_ConsecutiveOrders = i == 0 ? Mathf.Min(m_ConsecutiveOrders + 1, MaxCombo) : 0;
-            m_Score += PointsPerIngredient * ingredients.Count + TipPoints * ComboMultiplier;
+            int tip = TipPoints * ComboMultiplier;
+            m_OrdersDelivered++;
+            m_Tips += tip;
+            m_Score += PointsPerIngredient * ingredients.Count + tip;
             if (FillOpenOrders(elapsedSeconds))
                 m_NextOrderSecond = elapsedSeconds + OrderIntervalSeconds;
             RefreshScore();

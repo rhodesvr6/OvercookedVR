@@ -8,6 +8,7 @@ public sealed class NetworkKitchenPlayer : NetworkBehaviour
     [SerializeField] Vector3 m_HeadOffset = new Vector3(0f, -0.27288964f, 0f);
     [Min(1f)] [SerializeField] float m_PoseUpdatesPerSecond = 20f;
     readonly NetworkVariable<int> m_AvatarSlot = new NetworkVariable<int>(-1);
+    readonly NetworkVariable<KitchenRoundResult> m_RoundResult = new NetworkVariable<KitchenRoundResult>();
     readonly NetworkVariable<Vector3> m_HeadPosition = new NetworkVariable<Vector3>(
         default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<float> m_HeadYaw = new NetworkVariable<float>(
@@ -47,6 +48,12 @@ public sealed class NetworkKitchenPlayer : NetworkBehaviour
                     break;
                 }
         }
+        if (!IsServer && OwnerClientId == Unity.Netcode.NetworkManager.ServerClientId)
+        {
+            m_RoundResult.OnValueChanged += OnRoundResultChanged;
+            NetworkManager.SceneManager.OnSceneEvent += OnServerSceneEvent;
+            OnRoundResultChanged(default, m_RoundResult.Value);
+        }
         SetBodyVisibility(false);
     }
 
@@ -55,8 +62,9 @@ public sealed class NetworkKitchenPlayer : NetworkBehaviour
         if (!IsSpawned)
             return;
         var kitchen = KitchenReplication.Instance;
-        if (kitchen == null)
+        if (kitchen == null || !KitchenSessionController.IsGameplayRunning)
         {
+            m_LocalCamera = null;
             SetBodyVisibility(false);
             return;
         }
@@ -143,6 +151,21 @@ public sealed class NetworkKitchenPlayer : NetworkBehaviour
             KitchenReplication.Instance?.ApplyOrders(remaining, score, roundOver, orders);
     }
 
+    internal void SetRoundResult(KitchenRoundResult result) => m_RoundResult.Value = result;
+
+    void OnRoundResultChanged(KitchenRoundResult previous, KitchenRoundResult result)
+    {
+        if (result.Complete)
+            KitchenSessionController.Instance?.ReceiveRoundResult(result);
+    }
+
+    void OnServerSceneEvent(SceneEvent sceneEvent)
+    {
+        if (sceneEvent.SceneEventType == SceneEventType.Load &&
+            sceneEvent.SceneName == KitchenSessionController.StartSceneName)
+            KitchenSessionController.Instance?.CaptureFinishPose();
+    }
+
     [ClientRpc]
     internal void KitchenFeedbackClientRpc(KitchenFeedback feedback, int id, int variant, ulong holder,
         ClientRpcParams recipients = default)
@@ -169,6 +192,9 @@ public sealed class NetworkKitchenPlayer : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
+        m_RoundResult.OnValueChanged -= OnRoundResultChanged;
+        if (NetworkManager != null && NetworkManager.SceneManager != null)
+            NetworkManager.SceneManager.OnSceneEvent -= OnServerSceneEvent;
         SetBodyVisibility(false);
         if (m_LeftPaw != null)
             Destroy(m_LeftPaw.gameObject);

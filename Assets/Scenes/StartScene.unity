@@ -52,6 +52,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 96db979ed769451aa203c0c0b87b1573, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::KitchenStartMenu
+  m_ReceiptPrefab: {fileID: 178054177, guid: a79d68f046104674abce06eb1591f2f9, type: 3}
+  m_TimeUpSprite: {fileID: 21300000, guid: 231de9de718b70544b58b6eb70455cca, type: 3}
 --- !u!1 &8758963104600000001
 GameObject:
   m_ObjectHideFlags: 0

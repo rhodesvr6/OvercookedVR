@@ -6,6 +6,27 @@ using UnityEngine;
 internal enum KitchenInputKind : byte { Grab, Move, Release, ToggleLid, Activate, Deactivate }
 internal enum KitchenFeedback : byte { Chop, Scrub, Order }
 
+internal struct KitchenRoundResult : INetworkSerializable, IEquatable<KitchenRoundResult>
+{
+    public bool Complete;
+    public int Delivered;
+    public int Tips;
+    public int Failed;
+    public int Score;
+
+    public bool Equals(KitchenRoundResult other) => Complete == other.Complete &&
+        Delivered == other.Delivered && Tips == other.Tips && Failed == other.Failed && Score == other.Score;
+
+    public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+    {
+        serializer.SerializeValue(ref Complete);
+        serializer.SerializeValue(ref Delivered);
+        serializer.SerializeValue(ref Tips);
+        serializer.SerializeValue(ref Failed);
+        serializer.SerializeValue(ref Score);
+    }
+}
+
 internal struct KitchenInput : INetworkSerializable
 {
     public int Id;

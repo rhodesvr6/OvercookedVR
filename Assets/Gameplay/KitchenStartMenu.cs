@@ -13,6 +13,9 @@ using UnityEngine.XR.Interaction.Toolkit.UI;
 [RequireComponent(typeof(KitchenSessionController))]
 public sealed class KitchenStartMenu : MonoBehaviour
 {
+    [SerializeField] EndGameReceipt m_ReceiptPrefab;
+    [SerializeField] Sprite m_TimeUpSprite;
+
     KitchenSessionController m_Session;
     Canvas m_Canvas;
     RectTransform m_Panel;
@@ -158,7 +161,7 @@ public sealed class KitchenStartMenu : MonoBehaviour
     // Multiple notifications for one recenter can be handled together during placement.
     void OnTrackingOriginUpdated(XRInputSubsystem _) => m_TrackingOriginChanged = true;
 
-    static bool HasTrackedHeadPose(Camera camera)
+    internal static bool HasTrackedHeadPose(Camera camera)
     {
         const InputTrackingState required = InputTrackingState.Position | InputTrackingState.Rotation;
         if (camera.TryGetComponent<TrackedPoseDriver>(out var driver) &&
@@ -179,11 +182,15 @@ public sealed class KitchenStartMenu : MonoBehaviour
         if (m_Canvas == null)
             return;
         if (m_WorldSpace != XRSettings.isDeviceActive)
+        {
             ConfigureCanvas();
+            if (m_Session.ResultsOpen)
+                Refresh();
+        }
         bool vrMenu = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand)
             .TryGetFeatureValue(UnityEngine.XR.CommonUsages.menuButton, out bool pressed) && pressed;
         bool desktopMenu = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
-        if (m_Session.Mode != KitchenSessionController.PlayMode.Menu &&
+        if (!m_Session.RoundResult.HasValue && m_Session.Mode != KitchenSessionController.PlayMode.Menu &&
             (desktopMenu || (vrMenu && !m_LastMenuButton)))
         {
             m_Visible = !m_Visible;
@@ -193,7 +200,7 @@ public sealed class KitchenStartMenu : MonoBehaviour
                 UpdateCanvasVisibility();
         }
         m_LastMenuButton = vrMenu;
-        if (m_Status != null)
+        if (m_Status != null && !m_Session.ResultsOpen)
             m_Status.text = m_Session.Status + (m_Session.Mode == KitchenSessionController.PlayMode.Multiplayer
                 ? $"\nJoin code: {m_Session.JoinCode}\nPlayers in session: {m_Session.PlayerCount}/4" : "");
     }
@@ -230,6 +237,18 @@ public sealed class KitchenStartMenu : MonoBehaviour
         {
             m_Panel.gameObject.SetActive(false);
             Destroy(m_Panel.gameObject);
+        }
+        if (m_Session.ResultsOpen && m_Session.RoundResult is { } result)
+        {
+            BuildResults(result);
+            m_Visible = true;
+            UpdateCanvasVisibility();
+            if (!m_WorldSpace)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+            return;
         }
         m_Panel = Rect("Panel", m_Canvas.transform, new Vector2(540, 790));
         m_Panel.gameObject.AddComponent<Image>().color = new Color(0.06f, 0.09f, 0.13f, 0.98f);
@@ -287,6 +306,38 @@ public sealed class KitchenStartMenu : MonoBehaviour
             ResetPlacement();
         else
             UpdateCanvasVisibility();
+    }
+
+    void BuildResults(KitchenRoundResult result)
+    {
+        m_Status = null;
+        m_CodeInput = null;
+        if (m_Session.ShowingTimeUp)
+        {
+            m_Panel = Rect("Time's Up", m_Canvas.transform, new Vector2(500, 500));
+            var image = m_Panel.gameObject.AddComponent<Image>();
+            image.sprite = m_TimeUpSprite;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+        }
+        else
+        {
+            var receipt = Instantiate(m_ReceiptPrefab, m_Canvas.transform, false);
+            m_Panel = (RectTransform)receipt.transform;
+            receipt.Show(result.Delivered, result.Tips, result.Failed, result.Score,
+                m_Session.CanReplay, m_Session.Replay);
+            string status = m_Session.Status;
+            if (string.IsNullOrEmpty(status) && !m_Session.IsHost &&
+                m_Session.Mode == KitchenSessionController.PlayMode.Multiplayer)
+                status = "Waiting for the host to replay";
+            if (!string.IsNullOrEmpty(status))
+            {
+                var footer = Rect("Replay Status", m_Panel, new Vector2(260, 48));
+                footer.anchoredPosition = new Vector2(182, -146);
+                TextChild(footer, status, 16).color = Color.black;
+            }
+        }
+        m_Panel.localScale = Vector3.one * (m_WorldSpace ? 1.8f : 1f);
     }
 
     void BuildCodeInput()
