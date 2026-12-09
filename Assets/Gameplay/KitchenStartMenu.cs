@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -30,8 +29,6 @@ public sealed class KitchenStartMenu : MonoBehaviour
     Camera m_PlacedCamera;
     Camera m_PlacementCamera;
     int m_FirstTrackedFrame = -1;
-    XRInputSubsystem m_TrackingSubsystem;
-    bool m_TrackingOriginChanged;
     KitchenSessionController.PlayMode m_PreviousMode;
     readonly List<XRBaseInteractable> m_PausedInteractions = new List<XRBaseInteractable>();
 
@@ -39,16 +36,19 @@ public sealed class KitchenStartMenu : MonoBehaviour
     {
         m_Session = GetComponent<KitchenSessionController>();
         m_Font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        m_Canvas = new GameObject("Kitchen Start Menu", typeof(RectTransform), typeof(Canvas),
-            typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(TrackedDeviceGraphicRaycaster)).GetComponent<Canvas>();
-        m_Canvas.transform.SetParent(transform, false);
-        m_Canvas.sortingOrder = 100;
-        ConfigureCanvas();
         if (FindFirstObjectByType<EventSystem>() == null)
             new GameObject("Kitchen UI EventSystem", typeof(EventSystem), typeof(XRUIInputModule));
         m_Session.Changed += Refresh;
         PauseInteractions();
         Refresh();
+    }
+
+    void CreateCanvas()
+    {
+        m_Canvas = new GameObject("Kitchen Start Menu", typeof(RectTransform), typeof(Canvas),
+            typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(TrackedDeviceGraphicRaycaster)).GetComponent<Canvas>();
+        m_Canvas.sortingOrder = 100;
+        ConfigureCanvas();
     }
 
     void ConfigureCanvas()
@@ -64,6 +64,7 @@ public sealed class KitchenStartMenu : MonoBehaviour
         else
         {
             m_Canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            m_Canvas.transform.localScale = Vector3.one;
             var scaler = m_Canvas.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1280, 900);
@@ -77,6 +78,8 @@ public sealed class KitchenStartMenu : MonoBehaviour
         m_PlacedCamera = null;
         m_PlacementCamera = null;
         m_FirstTrackedFrame = -1;
+        m_Canvas.transform.SetParent(transform, false);
+        m_Canvas.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
         m_Canvas.worldCamera = null;
         UpdateCanvasVisibility();
     }
@@ -90,16 +93,10 @@ public sealed class KitchenStartMenu : MonoBehaviour
             return;
 
         var camera = Camera.main;
-        bool inStartScene = camera != null && camera.gameObject.scene.name == KitchenSessionController.StartSceneName;
-        if (inStartScene)
-            ListenForTrackingOriginChanges();
-
-        bool recentered = inStartScene && m_TrackingOriginChanged;
-        if (!recentered && m_PlacedCamera != null && m_PlacedCamera == camera)
+        if (m_PlacedCamera != null && m_PlacedCamera == camera)
             return;
-        if (recentered || m_PlacementCamera != camera)
+        if (m_PlacementCamera != camera)
         {
-            m_TrackingOriginChanged = false;
             ResetPlacement();
             m_PlacementCamera = camera;
         }
@@ -117,49 +114,14 @@ public sealed class KitchenStartMenu : MonoBehaviour
         if (Time.frameCount == m_FirstTrackedFrame)
             return;
 
-        var pose = GetMenuPose(camera, inStartScene);
-        m_Canvas.transform.SetPositionAndRotation(pose.position, pose.rotation);
+        const float menuDistance = 1.5f;
+        var canvasTransform = m_Canvas.transform;
+        canvasTransform.SetParent(camera.transform, false);
+        canvasTransform.SetLocalPositionAndRotation(Vector3.forward * menuDistance, Quaternion.identity);
         m_Canvas.worldCamera = camera;
         m_PlacedCamera = camera;
         UpdateCanvasVisibility();
     }
-
-    static Pose GetMenuPose(Camera camera, bool inStartScene)
-    {
-        const float menuDistance = 1.5f;
-        var view = camera.transform;
-        var xrOrigin = inStartScene ? camera.GetComponentInParent<XROrigin>() : null;
-        if (xrOrigin != null && xrOrigin.Origin != null)
-        {
-            var origin = xrOrigin.Origin.transform;
-            var facing = Quaternion.Euler(0f, origin.eulerAngles.y, 0f);
-            var eyeHeightAtOrigin = new Vector3(origin.position.x, view.position.y, origin.position.z);
-            return new Pose(eyeHeightAtOrigin + facing * (Vector3.forward * menuDistance), facing);
-        }
-
-        Vector3 forward = view.forward;
-        Vector3 up = Mathf.Abs(Vector3.Dot(forward, Vector3.up)) < 0.98f ? Vector3.up : view.up;
-        return new Pose(view.position + forward * menuDistance, Quaternion.LookRotation(forward, up));
-    }
-
-    void ListenForTrackingOriginChanges()
-    {
-        if (m_TrackingSubsystem != null && m_TrackingSubsystem.running)
-            return;
-
-        var subsystem = InputDevices.GetDeviceAtXRNode(XRNode.Head).subsystem;
-        if (subsystem == m_TrackingSubsystem)
-            return;
-
-        if (m_TrackingSubsystem != null)
-            m_TrackingSubsystem.trackingOriginUpdated -= OnTrackingOriginUpdated;
-        m_TrackingSubsystem = subsystem;
-        if (m_TrackingSubsystem != null)
-            m_TrackingSubsystem.trackingOriginUpdated += OnTrackingOriginUpdated;
-    }
-
-    // Multiple notifications for one recenter can be handled together during placement.
-    void OnTrackingOriginUpdated(XRInputSubsystem _) => m_TrackingOriginChanged = true;
 
     internal static bool HasTrackedHeadPose(Camera camera)
     {
@@ -180,7 +142,7 @@ public sealed class KitchenStartMenu : MonoBehaviour
     void Update()
     {
         if (m_Canvas == null)
-            return;
+            Refresh();
         if (m_WorldSpace != XRSettings.isDeviceActive)
         {
             ConfigureCanvas();
@@ -217,6 +179,10 @@ public sealed class KitchenStartMenu : MonoBehaviour
 
     void Refresh()
     {
+        // A camera-parented canvas is unloaded with its scene camera.
+        if (m_Canvas == null)
+            CreateCanvas();
+
         bool inMenu = m_Session.Mode == KitchenSessionController.PlayMode.Menu;
         if (inMenu && m_PreviousMode != KitchenSessionController.PlayMode.Menu)
         {
@@ -426,8 +392,8 @@ public sealed class KitchenStartMenu : MonoBehaviour
 
     void OnDestroy()
     {
-        if (m_TrackingSubsystem != null)
-            m_TrackingSubsystem.trackingOriginUpdated -= OnTrackingOriginUpdated;
+        if (m_Canvas != null && m_Canvas.transform.parent != transform)
+            Destroy(m_Canvas.gameObject);
         if (m_Session != null)
             m_Session.Changed -= Refresh;
     }
